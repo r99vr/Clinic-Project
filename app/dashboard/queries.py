@@ -47,9 +47,10 @@ async def today(session: AsyncSession, now: datetime | None = None) -> dict:
     ).all()
     rows = (
         await session.execute(
-            select(Appointment, Patient.name, Service.name, Service.price_sar)
+            select(Appointment, Patient.name, Service.name, Service.price_sar, Invoice.status)
             .join(Patient, Patient.id == Appointment.patient_id)
             .join(Service, Service.id == Appointment.service_id)
+            .outerjoin(Invoice, Invoice.appointment_id == Appointment.id)
             .where(Appointment.starts_at >= start, Appointment.starts_at < end)
             .order_by(Appointment.starts_at)
         )
@@ -65,8 +66,9 @@ async def today(session: AsyncSession, now: datetime | None = None) -> dict:
             "ends_at": to_local(a.ends_at).isoformat(timespec="minutes"),
             "status": a.status,
             "source": a.source,
+            "invoice_status": invoice_status,
         }
-        for a, patient, service, price in rows
+        for a, patient, service, price, invoice_status in rows
     ]
     active = [a for a in appts if a["status"] in ("booked", "confirmed", "completed")]
     return {

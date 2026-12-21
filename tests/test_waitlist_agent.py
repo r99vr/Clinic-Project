@@ -179,7 +179,8 @@ async def test_slot_rebooked_by_reception_before_accept(session_factory):
     async with session_factory() as s:  # someone books the same time through the bot first
         await booking.book_appointment(s, patient_id=2, service_id=1, doctor_id=1, starts_at=SLOT, now=NOW)
         await s.commit()
-    wid = int(ctx.messenger.sent[0]["buttons"][0][0].data.split(":")[2])
+    [offer] = ctx.messenger.to(1000)  # offers go out concurrently, so their order varies
+    wid = int(offer["buttons"][0][0].data.split(":")[2])
     assert await wl.accept(ctx, waitlist_id=wid, chat_id=1000) == wl.TAKEN_TEXT
     assert set((await _statuses(session_factory)).values()) == {"waiting"}
     assert [e["chat_id"] for e in ctx.messenger.edits] == [1001]

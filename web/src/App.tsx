@@ -58,7 +58,7 @@ export default function App() {
         <div className="grid min-h-0 flex-1 gap-5 md:grid-cols-[minmax(0,1fr)_17.5rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
           <main className="flex min-w-0 flex-col gap-5 md:overflow-y-auto">
             <Recovered data={d.recovered} />
-            <Schedule today={d.today} pulse={d.pulse} nowMs={nowMs} />
+            <Schedule today={d.today} pulse={d.pulse} nowMs={nowMs} onChanged={d.refreshPanels} />
           </main>
           <aside className="flex min-h-[28rem] flex-col md:min-h-0">
             <Feed events={d.events} fresh={d.fresh} today={d.today.date} nowMs={nowMs} link={d.link} />

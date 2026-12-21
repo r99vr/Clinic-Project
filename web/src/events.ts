@@ -132,10 +132,48 @@ export function describe(e: AgentEvent, today: string, lang: Lang): Described {
     }
     case "reminder_failed":
       return { text: L(`ما وصل التذكير لـ${who}`, `The reminder didn't reach ${who}`), tone: "bad" };
+    case "visit_completed":
+      return {
+        text: L(`انتهت زيارة ${who}: ${service}${withDoctor}`, `${who}'s visit ended: ${service}${withDoctor}`),
+        tone: "good",
+        touchesSchedule: true,
+      };
+    case "invoice_created":
+      return { text: "", tone: "neutral", hidden: true, touchesSchedule: true };
+    case "invoice_sent": {
+      const amount = sar(Number(p.amount_sar ?? 0));
+      return {
+        text: L(`أرسل لـ${who} فاتورة بـ${amount} ريال`, `Sent ${who} an invoice for ${amount} SAR`),
+        tone: "neutral",
+      };
+    }
+    case "invoice_send_failed":
+      return {
+        text:
+          p.reason === "no_telegram"
+            ? L(`فاتورة ${who} جاهزة، بس ما عنده تيليقرام`, `${who}'s invoice is ready, but they aren't on Telegram`)
+            : L(`ما وصلت الفاتورة لـ${who}`, `The invoice didn't reach ${who}`),
+        tone: "bad",
+      };
+    case "payment_reminder_sent": {
+      const amount = sar(Number(p.amount_sar ?? 0));
+      return {
+        text: L(`ذكّر ${who} بفاتورة ${amount} ريال`, `Reminded ${who} about a ${amount} SAR invoice`),
+        tone: "neutral",
+      };
+    }
+    case "payment_reminder_failed":
+      return {
+        text: L(`ما وصل تذكير الفاتورة لـ${who}`, `The invoice reminder didn't reach ${who}`),
+        tone: "bad",
+      };
     case "invoice_paid": {
       const amount = sar(Number(p.amount_sar ?? 0));
       return {
-        text: L(`${who} دفع ${amount} ريال`, `${who} paid ${amount} SAR`),
+        text:
+          p.method === "clinic"
+            ? L(`${who} دفع ${amount} ريال في العيادة`, `${who} paid ${amount} SAR at the clinic`)
+            : L(`${who} دفع ${amount} ريال`, `${who} paid ${amount} SAR`),
         tone: "money",
         touchesSchedule: true,
       };
