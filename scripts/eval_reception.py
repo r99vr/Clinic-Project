@@ -2,7 +2,7 @@
 
 Needs DEEPSEEK_API_KEY, LLM_MODEL and DATABASE_URL pointing at a seeded dev
 database (NOT production: it books real rows). Each message uses its own
-fake chat id, so runs don't share history.
+fake chat id, and their history is cleared at the start of each run.
 
     python -m scripts.eval_reception            # model from .env
     python -m scripts.eval_reception deepseek:deepseek-v4-pro
@@ -16,9 +16,11 @@ import time
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
 from pydantic_ai.messages import ToolCallPart  # noqa: E402
+from sqlalchemy import delete  # noqa: E402
 
 from app.agents.reception import chat  # noqa: E402
 from app.agents.reception.agent import reception_agent  # noqa: E402
+from app.db.models import Conversation  # noqa: E402
 from app.db.session import SessionLocal  # noqa: E402
 
 # (message, tools we expect the model to call at least once)
@@ -36,7 +38,15 @@ CASES: list[tuple[str, set[str]]] = [
 ]
 
 
+async def _clear_history(chat_ids: list[int]) -> None:
+    async with SessionLocal() as s:
+        await s.execute(delete(Conversation).where(Conversation.telegram_chat_id.in_(chat_ids)))
+        await s.commit()
+
+
 async def main(model: str | None) -> None:
+    # Start every run from a clean slate, or a second run answers from memory.
+    await _clear_history([-9_000_000 - i for i in range(1, len(CASES) + 1)])
     passed = 0
     for i, (text, expected) in enumerate(CASES, 1):
         chat_id = -9_000_000 - i  # fake, negative so it can't clash with real Telegram ids
@@ -58,7 +68,7 @@ async def main(model: str | None) -> None:
             )
         finally:
             reception_agent.run = original  # type: ignore[method-assign]
-        ok = expected <= set(called) and (expected or not called)
+        ok = expected <= set(called) and (bool(expected) or not called)
         passed += ok
         print(f"\n[{i}] {'PASS' if ok else 'FAIL'} ({time.perf_counter() - t0:.1f}s) {text}")
         print(f"    tools: {called}")
