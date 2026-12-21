@@ -63,7 +63,11 @@ def called(calls: Calls, name: str, **want) -> bool:
     return False
 
 
+DIACRITICS = re.compile(r"[\u064B-\u0652\u0640]")  # harakat, shadda, tatweel
+
+
 def has_any(text: str, *words: str) -> bool:
+    text = DIACRITICS.sub("", text)
     return any(w in text for w in words)
 
 
@@ -168,6 +172,7 @@ def tool_calls(messages) -> Calls:
 
 ARABIC = re.compile(r"[\u0600-\u06FF]")
 LATIN_WORD = re.compile(r"\b[A-Za-z]{3,}\b")
+URL = re.compile(r"https?://\S+")
 
 
 @dataclass
@@ -210,7 +215,7 @@ async def run_case(agent, case: Case, run: int) -> Result:
         in_tok += u.input_tokens or 0
         out_tok += u.output_tokens or 0
         passed, detail = case.check(calls, reply)
-        arabic_ok = bool(ARABIC.search(reply)) and len(LATIN_WORD.findall(reply)) <= 2
+        arabic_ok = bool(ARABIC.search(reply)) and len(LATIN_WORD.findall(URL.sub('', reply))) <= 2
         if not arabic_ok:
             passed = False
             detail += "، الرد مو عربي بالكامل"
@@ -277,7 +282,7 @@ async def main() -> None:
 
     out_dir = HERE / "results"
     out_dir.mkdir(exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d-%H%M")
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     safe = a.model.replace(":", "_").replace("/", "_")
     md = report(a.model, results, a.repeat, a.price_in, a.price_out)
     (out_dir / f"{stamp}-{safe}.md").write_text(md, encoding="utf-8")

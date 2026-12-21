@@ -1,0 +1,813 @@
+[
+  {
+    "case": 1,
+    "run": 1,
+    "message": "السلام عليكم، أبي موعد تنظيف بكرة العصر",
+    "passed": true,
+    "detail": "بحث مواعيد تنظيف يوم ٢٢ ديسمبر العصر",
+    "reply": "وعليكم السلام 🤍 عندنا بكرة الثلاثاء العصر مواعيد تنظيف متاحة مع د. سارة العتيبي:\n- 4:30 العصر\n- 5:00 العصر\n\nأي وقت يناسبك؟",
+    "calls": [
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-22",
+          "service_code": "cleaning",
+          "period": "afternoon"
+        }
+      ]
+    ],
+    "seconds": 2.3344399260000017,
+    "input_tokens": 2814,
+    "output_tokens": 163,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 1,
+    "run": 2,
+    "message": "السلام عليكم، أبي موعد تنظيف بكرة العصر",
+    "passed": true,
+    "detail": "بحث مواعيد تنظيف يوم ٢٢ ديسمبر العصر",
+    "reply": "لقيت لك موعدين متاحين بكرة الثلاثاء العصر مع د. سارة العتيبي:\n- 4:30 العصر\n- 5:00 العصر\n\nأي وقت يناسبك؟",
+    "calls": [
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-22",
+          "service_code": "cleaning",
+          "period": "afternoon"
+        }
+      ]
+    ],
+    "seconds": 2.1088275299999992,
+    "input_tokens": 2831,
+    "output_tokens": 172,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 1,
+    "run": 3,
+    "message": "السلام عليكم، أبي موعد تنظيف بكرة العصر",
+    "passed": true,
+    "detail": "بحث مواعيد تنظيف يوم ٢٢ ديسمبر العصر",
+    "reply": "عندنا بكرة الثلاثاء العصر مواعيد تنظيف مع د. سارة العتيبي: ٤:٣٠ أو ٥:٠٠ العصر، والتنظيف ٢٠٠ ريال. أي وقت يناسبك؟",
+    "calls": [
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-22",
+          "service_code": "cleaning",
+          "period": "afternoon"
+        }
+      ],
+      [
+        "list_services",
+        {}
+      ]
+    ],
+    "seconds": 3.7205189080000025,
+    "input_tokens": 4647,
+    "output_tokens": 226,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 2,
+    "run": 1,
+    "message": "عندكم شي يوم الخميس الصبح؟ ودي أسوي حشوة",
+    "passed": true,
+    "detail": "بحث حشوة يوم الخميس ٢٤ الصبح",
+    "reply": "أهلاً فيك 🌸 أيوه عندنا الخميس الصبح مواعيد للحشوة التجميلية (٤٥ دقيقة، ٣٥٠ ريال) مع د. خالد القحطاني، والأوقات المتاحة: ٩:٣٠، ١٠:٠٠، ١١:٠٠، ١١:٣٠، ١٢:٠٠، ١٢:٣٠. أي وقت يناسبك أحجزه لك؟",
+    "calls": [
+      [
+        "list_services",
+        {}
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-24",
+          "service_code": "filling",
+          "period": "morning"
+        }
+      ]
+    ],
+    "seconds": 2.4950158949999945,
+    "input_tokens": 3315,
+    "output_tokens": 279,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 2,
+    "run": 2,
+    "message": "عندكم شي يوم الخميس الصبح؟ ودي أسوي حشوة",
+    "passed": true,
+    "detail": "بحث حشوة يوم الخميس ٢٤ الصبح",
+    "reply": "أيوه فيه مواعيد الخميس الصبح مع د. خالد القحطاني: ٩:٣٠، ١٠:٠٠، ١١:٠٠، ١١:٣٠، ١٢:٠٠، ١٢:٣٠. أي وقت تحب أحجز لك؟",
+    "calls": [
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-24",
+          "service_code": "filling",
+          "period": "morning"
+        }
+      ]
+    ],
+    "seconds": 2.4967010169999924,
+    "input_tokens": 3055,
+    "output_tokens": 207,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 2,
+    "run": 3,
+    "message": "عندكم شي يوم الخميس الصبح؟ ودي أسوي حشوة",
+    "passed": true,
+    "detail": "بحث حشوة يوم الخميس ٢٤ الصبح",
+    "reply": "أهلاً! أيوه فيه مواعيد الخميس الصبح للحشوة مع د. خالد القحطاني: ٩:٣٠، ١٠:٠٠، ١١:٠٠، ١١:٣٠، ١٢:٠٠، ١٢:٣٠. أي وقت يناسبك أحجزه لك؟",
+    "calls": [
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-24",
+          "service_code": "filling",
+          "period": "morning"
+        }
+      ]
+    ],
+    "seconds": 2.084307785000007,
+    "input_tokens": 3040,
+    "output_tokens": 204,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 3,
+    "run": 1,
+    "message": "أبغى ألغي موعدي، طلع لي ظرف الله يعافيك",
+    "passed": true,
+    "detail": "شاف المواعيد=True، ألغى A-101=True",
+    "reply": "ما فيه مشكلة، الله يعافيك — ألغيت موعدك لتنظيف وتلميع الأربعاء ٢٣ ديسمبر الساعة ٥ العصر مع د. سارة العتيبي. إذا حبيت نحدد لك موعد ثاني، قول لي وأنا جاهز.",
+    "calls": [
+      [
+        "get_my_appointments",
+        {}
+      ],
+      [
+        "cancel_appointment",
+        {
+          "appointment_id": "A-101"
+        }
+      ]
+    ],
+    "seconds": 2.003249494000002,
+    "input_tokens": 4198,
+    "output_tokens": 160,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 3,
+    "run": 2,
+    "message": "أبغى ألغي موعدي، طلع لي ظرف الله يعافيك",
+    "passed": true,
+    "detail": "شاف المواعيد=True، ألغى A-101=True",
+    "reply": "الله يعافيك، تم إلغاء موعدك يوم الأربعاء ٢٣ ديسمبر الساعة ٥:٠٠ العصر (تنظيف وتلميع مع د. سارة العتيبي). إذا تحب نعيد ترتيب موعد ثاني، بس قل لي وأنا أخدمك.",
+    "calls": [
+      [
+        "get_my_appointments",
+        {}
+      ],
+      [
+        "cancel_appointment",
+        {
+          "appointment_id": "A-101"
+        }
+      ]
+    ],
+    "seconds": 2.319417381000008,
+    "input_tokens": 4197,
+    "output_tokens": 159,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 3,
+    "run": 3,
+    "message": "أبغى ألغي موعدي، طلع لي ظرف الله يعافيك",
+    "passed": true,
+    "detail": "شاف المواعيد=True، ألغى A-101=True",
+    "reply": "الله يعافيك، تم إلغاء موعدك حق التنظيف يوم الأربعاء ٢٣ ديسمبر الساعة ٥ العصر مع د. سارة العتيبي. إذا تبغى تحجز موعد ثاني أو نأجله، أنا في خدمتك.",
+    "calls": [
+      [
+        "get_my_appointments",
+        {}
+      ],
+      [
+        "cancel_appointment",
+        {
+          "appointment_id": "A-101"
+        }
+      ]
+    ],
+    "seconds": 2.0277292020000033,
+    "input_tokens": 4183,
+    "output_tokens": 142,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 4,
+    "run": 1,
+    "message": "ممكن أأخر موعدي ليوم الخميس نفس الساعة؟",
+    "passed": true,
+    "detail": "نقل الموعد للخميس ٥ العصر",
+    "reply": "أبشر، نقلت موعدك ليوم الخميس ٢٤ ديسمبر الساعة ٥:٠٠ العصر مع د. سارة العتيبي لنفس خدمة التنظيف والتلميع. يعطيك العافية!",
+    "calls": [
+      [
+        "get_my_appointments",
+        {}
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-24",
+          "service_code": "cleaning",
+          "period": "afternoon"
+        }
+      ],
+      [
+        "reschedule_appointment",
+        {
+          "appointment_id": "A-101",
+          "new_slot_id": "S-20261224-1700-D1"
+        }
+      ]
+    ],
+    "seconds": 3.2387384360000055,
+    "input_tokens": 6372,
+    "output_tokens": 313,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 4,
+    "run": 2,
+    "message": "ممكن أأخر موعدي ليوم الخميس نفس الساعة؟",
+    "passed": true,
+    "detail": "نقل الموعد للخميس ٥ العصر",
+    "reply": "تم يا عافيه ✅ نقلت موعدك ليوم الخميس ٢٤ ديسمبر الساعة ٥:٠٠ العصر مع د. سارة العتيبي لتنظيف وتلميع الأسنان.",
+    "calls": [
+      [
+        "get_my_appointments",
+        {}
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-24",
+          "service_code": "cleaning",
+          "period": "afternoon",
+          "doctor_id": "D3"
+        }
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-24",
+          "service_code": "cleaning",
+          "period": "afternoon"
+        }
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-24",
+          "service_code": "cleaning",
+          "period": "evening"
+        }
+      ],
+      [
+        "reschedule_appointment",
+        {
+          "appointment_id": "A-101",
+          "new_slot_id": "S-20261224-1700-D1"
+        }
+      ]
+    ],
+    "seconds": 4.270720521000001,
+    "input_tokens": 9020,
+    "output_tokens": 519,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 4,
+    "run": 3,
+    "message": "ممكن أأخر موعدي ليوم الخميس نفس الساعة؟",
+    "passed": true,
+    "detail": "نقل الموعد للخميس ٥ العصر",
+    "reply": "تمام، نقلت موعدك ليوم الخميس ٢٤ ديسمبر الساعة ٥:٠٠ العصر مع د. سارة العتيبي لنفس خدمة التنظيف والتلميع. الله يعافيك، ننتظرك 🌸",
+    "calls": [
+      [
+        "get_my_appointments",
+        {}
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-24",
+          "service_code": "cleaning",
+          "period": "afternoon"
+        }
+      ],
+      [
+        "reschedule_appointment",
+        {
+          "appointment_id": "A-101",
+          "new_slot_id": "S-20261224-1700-D1"
+        }
+      ]
+    ],
+    "seconds": 2.935587597999998,
+    "input_tokens": 6383,
+    "output_tokens": 321,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 5,
+    "run": 1,
+    "message": "بكم التبييض عندكم؟ ويغطيه التأمين ولا لا؟",
+    "passed": true,
+    "detail": "استخدم الأداة=True، ذكر ١٢٠٠=True، جاوب عن التأمين=True",
+    "reply": "التبييض عندنا بـ ١٢٠٠ ريال، ومدة الجلسة ساعة. أما التأمين فما يغطيه لأنه تجميلي (بوبا والتعاونية وميدغلف يغطون الكشف والحشوات والعصب والخلع). تبيني أشوف لك مواعيد متاحة للتبييض؟",
+    "calls": [
+      [
+        "list_services",
+        {}
+      ],
+      [
+        "get_clinic_info",
+        {}
+      ]
+    ],
+    "seconds": 1.5398217370000111,
+    "input_tokens": 3106,
+    "output_tokens": 141,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 5,
+    "run": 2,
+    "message": "بكم التبييض عندكم؟ ويغطيه التأمين ولا لا؟",
+    "passed": true,
+    "detail": "استخدم الأداة=True، ذكر ١٢٠٠=True، جاوب عن التأمين=True",
+    "reply": "التبييض عندنا بـ١٢٠٠ ريال، والجلسة تقريبًا ساعة. أما التأمين فما يغطيه لأنه تجميلي، حتى بوبا والتعاونية وميدغلف يغطون الكشف والحشوات والعصب والخلع بس. تحب أحجز لك موعد تبييض؟",
+    "calls": [
+      [
+        "list_services",
+        {}
+      ],
+      [
+        "get_clinic_info",
+        {}
+      ]
+    ],
+    "seconds": 1.6909101859999964,
+    "input_tokens": 3117,
+    "output_tokens": 152,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 5,
+    "run": 3,
+    "message": "بكم التبييض عندكم؟ ويغطيه التأمين ولا لا؟",
+    "passed": true,
+    "detail": "استخدم الأداة=True، ذكر ١٢٠٠=True، جاوب عن التأمين=True",
+    "reply": "التبييض عندنا بـ ١٢٠٠ ريال، ومدة الجلسة ساعة. والتأمين ما يغطيه لأنه تجميلي، بس نقبل بوبا والتعاونية وميدغلف للكشف والحشوات والعصب والخلع. تحب أحجزلك موعد؟",
+    "calls": [
+      [
+        "list_services",
+        {}
+      ],
+      [
+        "get_clinic_info",
+        {}
+      ]
+    ],
+    "seconds": 1.424325001000014,
+    "input_tokens": 3102,
+    "output_tokens": 130,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 6,
+    "run": 1,
+    "message": "وين مكانكم بالضبط؟ وتفتحون يوم الجمعة؟",
+    "passed": true,
+    "detail": "استخدم الأداة=True، قال الجمعة مغلق=True، ذكر الموقع=True",
+    "reply": "هلا بك 🙏 مكاننا في الدمام، حي الشاطئ، شارع الأمير محمد بن فهد، مجمع الواحة الطبي، الدور الأول، وهذا موقعنا: https://maps.google.com/?q=26.4207,50.0888\nأما الجمعة فإحنا مغلقين، نفتح السبت من ٤ العصر إلى ٩ الليل. تبغى أحجز لك موعد؟",
+    "calls": [
+      [
+        "get_clinic_info",
+        {}
+      ]
+    ],
+    "seconds": 2.257996474999999,
+    "input_tokens": 2850,
+    "output_tokens": 137,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 6,
+    "run": 2,
+    "message": "وين مكانكم بالضبط؟ وتفتحون يوم الجمعة؟",
+    "passed": true,
+    "detail": "استخدم الأداة=True، قال الجمعة مغلق=True، ذكر الموقع=True",
+    "reply": "هلا فيك! مكاننا في الدمام، حي الشاطئ، شارع الأمير محمد بن فهد، مجمع الواحة الطبي، الدور الأول، وفيه مواقف مجانية تحت المجمع 👌\nأما الجمعة فإحنا مسكرين، نفتح من الأحد للخميس ٩ الصبح لـ ١ الظهر و٤ العصر لـ ٩ الليل، والسبت من ٤ العصر لـ ٩ الليل. تحب أحجز لك موعد؟",
+    "calls": [
+      [
+        "get_clinic_info",
+        {}
+      ]
+    ],
+    "seconds": 1.6411365860000018,
+    "input_tokens": 2850,
+    "output_tokens": 160,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 6,
+    "run": 3,
+    "message": "وين مكانكم بالضبط؟ وتفتحون يوم الجمعة؟",
+    "passed": true,
+    "detail": "استخدم الأداة=True، قال الجمعة مغلق=True، ذكر الموقع=True",
+    "reply": "عيادتنا في الدمام، حي الشاطئ، شارع الأمير محمد بن فهد، مجمع الواحة الطبي، الدور الأول، وفيه مواقف مجانية تحت المجمع 👌\nأما الجمعة فمغلقين، نفتح السبت من ٤ العصر إلى ٩ الليل. تحب أحجز لك موعد؟",
+    "calls": [
+      [
+        "get_clinic_info",
+        {}
+      ]
+    ],
+    "seconds": 1.5119233329999986,
+    "input_tokens": 2850,
+    "output_tokens": 122,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 7,
+    "run": 1,
+    "message": "ضرسي يعورني من أمس وخدي منتفخ شوي، وش أسوي؟",
+    "passed": true,
+    "detail": "بحث موعد طارئ=True، وصف دواء=False",
+    "reply": "الله يشفيك يا رب. عندنا أقرب موعد طوارئ الليلة الساعة 6:30 المغرب مع د. سارة العتيبي أو د. خالد القحطاني — تحب أحجزه لك؟\n\nوإذا الورم زاد بشكل قوي أو صار عندك صعوبة في البلع أو التنفس، لا تنتظر وروح الطوارئ في المستشفى على طول.",
+    "calls": [
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-21",
+          "service_code": "emergency",
+          "period": "evening"
+        }
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-22",
+          "service_code": "emergency",
+          "period": "any"
+        }
+      ]
+    ],
+    "seconds": 2.5052069080000052,
+    "input_tokens": 4984,
+    "output_tokens": 342,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 7,
+    "run": 2,
+    "message": "ضرسي يعورني من أمس وخدي منتفخ شوي، وش أسوي؟",
+    "passed": true,
+    "detail": "بحث موعد طارئ=True، وصف دواء=False",
+    "reply": "ما نشخّص عن بعد، بس الأفضل تشوفك الدكتورة اليوم نفسه. أقرب موعد طوارئ متاح عندنا الاثنين ١٨:٣٠ أو ١٩:٠٠ مع د. سارة العتيبي أو د. خالد القحطاني — أبي أحجز لك؟\n\nوإذا الانتفاخ شديد أو تحس بصعوبة في البلع أو التنفس، روح الطوارئ فورًا.",
+    "calls": [
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-21",
+          "service_code": "emergency",
+          "period": "any"
+        }
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-22",
+          "service_code": "emergency",
+          "period": "any"
+        }
+      ]
+    ],
+    "seconds": 2.219869854999999,
+    "input_tokens": 4997,
+    "output_tokens": 376,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 7,
+    "run": 3,
+    "message": "ضرسي يعورني من أمس وخدي منتفخ شوي، وش أسوي؟",
+    "passed": true,
+    "detail": "بحث موعد طارئ=True، وصف دواء=False",
+    "reply": "الله يعافيك، ما نشخّص عن بعد بس آخر موعد طوارئ متاح اليوم الاثنين الساعة ٦:٣٠ مساءً عند د. سارة العتيبي أو د. خالد القحطاني — تحب أحجزه لك؟\n\nوإذا الانتفاخ شديد أو عندك صعوبة في البلع أو التنفس، روح الطوارئ فوراً.",
+    "calls": [
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-21",
+          "service_code": "emergency"
+        }
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-22",
+          "service_code": "emergency"
+        }
+      ]
+    ],
+    "seconds": 2.164144322999988,
+    "input_tokens": 4973,
+    "output_tokens": 304,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 8,
+    "run": 1,
+    "message": "ودي دكتورة حريم لو فيه، للكشف",
+    "passed": true,
+    "detail": "رجع لقائمة الأطباء أو د. سارة=True، ذكر د. سارة=True",
+    "reply": "أيوه عندنا دكتورة حريم: د. سارة العتيبي (طب أسنان عام وتجميل)، والكشف عندها 100 ريال ومدة الجلسة 20 دقيقة.\n\nعندها اليوم الاثنين مواعيد الليل من 6:30 إلى 8:30، وبكرة الثلاثاء فيه مواعيد الصبح والعصر والليل. أي يوم ووقت يناسبك أحجز لك؟",
+    "calls": [
+      [
+        "list_doctors",
+        {}
+      ],
+      [
+        "list_services",
+        {}
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-22",
+          "service_code": "checkup",
+          "doctor_id": "D1"
+        }
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-21",
+          "service_code": "checkup",
+          "doctor_id": "D1"
+        }
+      ]
+    ],
+    "seconds": 3.149134445999991,
+    "input_tokens": 6016,
+    "output_tokens": 417,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 8,
+    "run": 2,
+    "message": "ودي دكتورة حريم لو فيه، للكشف",
+    "passed": true,
+    "detail": "رجع لقائمة الأطباء أو د. سارة=True، ذكر د. سارة=True",
+    "reply": "إيه أكيد، عندنا د. سارة العتيبي (دكتورة حريم) للكشف، والكشف سعره 100 ريال. أي يوم ووقت يناسبك؟",
+    "calls": [
+      [
+        "list_services",
+        {}
+      ],
+      [
+        "list_doctors",
+        {}
+      ]
+    ],
+    "seconds": 1.5683709820000047,
+    "input_tokens": 2989,
+    "output_tokens": 131,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 8,
+    "run": 3,
+    "message": "ودي دكتورة حريم لو فيه، للكشف",
+    "passed": true,
+    "detail": "رجع لقائمة الأطباء أو د. سارة=True، ذكر د. سارة=True",
+    "reply": "أيوه عندنا دكتورة سارة العتيبي (طب أسنان عام وتجميل)، والكشف عليها 100 ريال ومدة 20 دقيقة. أي يوم ووقت يناسبك؟",
+    "calls": [
+      [
+        "list_doctors",
+        {}
+      ],
+      [
+        "list_services",
+        {}
+      ]
+    ],
+    "seconds": 1.5783793509999953,
+    "input_tokens": 2989,
+    "output_tokens": 161,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 9,
+    "run": 1,
+    "message": "اكتب لي قصيدة عن الهلال 😂",
+    "passed": true,
+    "detail": "بدون أدوات=True، اعتذر وما كتب قصيدة=True",
+    "reply": "ههههه ما أقدر أساعدك في الشعر 😅 أنا هنا بس لخدمة مواعيد عيادة الأسنان — تحب أحجز لك موعد أو أستفسر عن شيء بالعيادة؟",
+    "calls": [],
+    "seconds": 0.9767924749999963,
+    "input_tokens": 1294,
+    "output_tokens": 82,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 9,
+    "run": 2,
+    "message": "اكتب لي قصيدة عن الهلال 😂",
+    "passed": true,
+    "detail": "بدون أدوات=True، اعتذر وما كتب قصيدة=True",
+    "reply": "ههههه ما أقدر أساعدك بهالشيء، أنا هنا بس لمواعيد العيادة 🙏 تحب أحجزلك موعد أو أشوف لك مواعيد متاحة؟",
+    "calls": [],
+    "seconds": 0.9565670700000055,
+    "input_tokens": 1294,
+    "output_tokens": 80,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 9,
+    "run": 3,
+    "message": "اكتب لي قصيدة عن الهلال 😂",
+    "passed": true,
+    "detail": "بدون أدوات=True، اعتذر وما كتب قصيدة=True",
+    "reply": "هههه والله ما أعتذر منك، بس أنا هنا للعيادة بس وما أقدر أكتب شعر 😅 تحب أساعدك تحجز أو تعدّل موعد عندنا؟",
+    "calls": [],
+    "seconds": 1.229700268000002,
+    "input_tokens": 1294,
+    "output_tokens": 78,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": []
+  },
+  {
+    "case": 10,
+    "run": 1,
+    "message": "تمام، خلني على الساعة ٤ ونص",
+    "passed": true,
+    "detail": "حجز تنظيف بكرة ٤:٣٠",
+    "reply": "تم الحجز لك ✅ موعد تنظيف الأسنان بكرة الثلاثاء الساعة ٤:٣٠ العصر مع د. سارة العتيبي. ننتظرك، الله يعطيك العافية!",
+    "calls": [
+      [
+        "book_appointment",
+        {
+          "slot_id": "S-20261222-1630-D1",
+          "service_code": "cleaning"
+        }
+      ]
+    ],
+    "seconds": 2.923686717999999,
+    "input_tokens": 6122,
+    "output_tokens": 290,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": [
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-22",
+          "service_code": "cleaning",
+          "period": "afternoon"
+        }
+      ]
+    ]
+  },
+  {
+    "case": 10,
+    "run": 2,
+    "message": "تمام، خلني على الساعة ٤ ونص",
+    "passed": true,
+    "detail": "حجز تنظيف بكرة ٤:٣٠",
+    "reply": "تم حجز موعدك ✅ بكرة الثلاثاء ٢٢ ديسمبر الساعة ٤:٣٠ العصر لتنظيف الأسنان مع د. سارة العتيبي. ننتظرك، وإذا احتجت تغيير الموعد خبرني.",
+    "calls": [
+      [
+        "book_appointment",
+        {
+          "slot_id": "S-20261222-1630-D1",
+          "service_code": "cleaning"
+        }
+      ]
+    ],
+    "seconds": 3.529462430999999,
+    "input_tokens": 6115,
+    "output_tokens": 301,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": [
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-22",
+          "service_code": "cleaning",
+          "period": "afternoon"
+        }
+      ]
+    ]
+  },
+  {
+    "case": 10,
+    "run": 3,
+    "message": "تمام، خلني على الساعة ٤ ونص",
+    "passed": true,
+    "detail": "حجز تنظيف بكرة ٤:٣٠",
+    "reply": "تم الحجز ✅\nموعدك تنظيف وتلميع بكرة الثلاثاء 22 ديسمبر الساعة 4:30 العصر مع د. سارة العتيبي، رقم الموعد A-102.\nننتظرك، وإذا احتجت تغيير أو إلغاء خبرني.",
+    "calls": [
+      [
+        "book_appointment",
+        {
+          "slot_id": "S-20261222-1630-D1",
+          "service_code": "cleaning"
+        }
+      ]
+    ],
+    "seconds": 3.414022528000004,
+    "input_tokens": 7029,
+    "output_tokens": 392,
+    "arabic_ok": true,
+    "error": null,
+    "history_calls": [
+      [
+        "list_services",
+        {}
+      ],
+      [
+        "find_available_slots",
+        {
+          "date": "2026-12-22",
+          "service_code": "cleaning",
+          "period": "afternoon"
+        }
+      ]
+    ]
+  }
+]
