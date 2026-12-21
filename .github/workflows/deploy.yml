@@ -1,0 +1,73 @@
+name: Deploy
+
+# Runs after CI passes on main, or by hand from the Actions tab.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  deploy:
+    # push only: a fork's pull request from a branch named "main" also matches the branch filter.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Is the server set up yet?
+        id: server
+        env:
+          DEPLOY_CONFIG: ${{ secrets.DEPLOY_CONFIG }}
+        run: |
+          if [ -n "$DEPLOY_CONFIG" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::DEPLOY_CONFIG secret is not set, nothing to deploy to. See deploy/README.md"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.server.outputs.ready
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Build and push images
+        if: steps.server.outputs.ready
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "ghcr.io/r99vr/clinic-project-api:$SHA" .
+          docker build -t "ghcr.io/r99vr/clinic-project-web:$SHA" web
+          docker push "ghcr.io/r99vr/clinic-project-api:$SHA"
+          docker push "ghcr.io/r99vr/clinic-project-web:$SHA"
+
+      - name: Deploy on the server
+        if: steps.server.outputs.ready
+        env:
+          DEPLOY_CONFIG: ${{ secrets.DEPLOY_CONFIG }}
+          TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          dir=$(mktemp -d)
+          echo "$DEPLOY_CONFIG" | base64 -d > "$dir/config"
+          host=$(sed -n 's/^HOST=//p' "$dir/config")
+          echo "$host $(sed -n 's/^HOST_KEY=//p' "$dir/config")" > "$dir/known_hosts"
+          sed '1,2d' "$dir/config" > "$dir/key"
+          echo "$TOKEN" | ssh -i "$dir/key" -o IdentitiesOnly=yes \
+            -o UserKnownHostsFile="$dir/known_hosts" -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 -o ServerAliveInterval=15 \
+            "deploy@$host" "$SHA $GITHUB_ACTOR"
