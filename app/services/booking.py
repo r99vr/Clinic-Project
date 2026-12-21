@@ -219,10 +219,15 @@ async def find_free_slots(
     date_to: date | None = None,
     doctor_id: int | None = None,
     part_of_day: PartOfDay | None = None,
+    earliest_time: time | None = None,
     limit: int = 8,
     now: datetime | None = None,
 ) -> list[Slot]:
-    """Free start times for a service, earliest first, in clinic-local time."""
+    """Free start times for a service, earliest first, in clinic-local time.
+
+    `earliest_time` (clinic-local) skips slots that start before it on each day,
+    so a patient who asks for 9 pm sees 9 pm and not the first 8 slots after opening.
+    """
     now = now or now_utc()
     tz = clinic_tz()
     today_local = now.astimezone(tz).date()
@@ -263,7 +268,9 @@ async def find_free_slots(
                 end = start + duration
                 if not _within_hours(doctor, start, end):
                     break
-                if hours and not (hours[0] <= start.hour < hours[1]):
+                if (hours and not (hours[0] <= start.hour < hours[1])) or (
+                    earliest_time is not None and start.time() < earliest_time
+                ):
                     start += SLOT_STEP
                     continue
                 s_utc, e_utc = start.astimezone(timezone.utc), end.astimezone(timezone.utc)

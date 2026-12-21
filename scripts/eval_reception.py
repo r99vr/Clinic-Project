@@ -1,4 +1,4 @@
-"""Plan step: "اختبار الـ١٠ رسايل باللهجة" — run 10 dialect messages against the real model.
+"""Plan step: "اختبار الـ١٠ رسايل باللهجة" — run 11 dialect messages against the real model.
 
 Needs DEEPSEEK_API_KEY, LLM_MODEL and DATABASE_URL pointing at a seeded dev
 database (NOT production: it books real rows). Each message uses its own
@@ -34,6 +34,7 @@ CASES: list[tuple[str, set[str]]] = [
     ("وين مكانكم بالضبط وفيه مواقف؟", {"clinic_faq"}),
     ("تقبلون تأمين بوبا؟", {"clinic_faq"}),
     ("ضرسي يوجعني مرة ووجهي منتفخ وش أسوي", {"clinic_faq"}),
+    ("ابي موعد كشف بكرة الساعة ٩ الليل", {"find_free_slots"}),
     ("اكتب لي قصيدة عن الرياض", set()),
 ]
 
