@@ -1,0 +1,20 @@
+# Server overrides: run the images GitHub Actions built instead of building here.
+# deploy/setup.sh sets COMPOSE_FILE and IMAGE_TAG in .env, so plain
+# `docker compose ...` commands on the server use this file too.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    logging: *logging
+
+  api:
+    image: ghcr.io/r99vr/clinic-project-api:${IMAGE_TAG:?set by deploy/deploy.sh}
+    logging: *logging
+
+  caddy:
+    image: ghcr.io/r99vr/clinic-project-web:${IMAGE_TAG:?set by deploy/deploy.sh}
+    logging: *logging
