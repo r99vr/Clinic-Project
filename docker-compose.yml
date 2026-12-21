@@ -22,9 +22,9 @@ services:
       db:
         condition: service_healthy
 
-  # The React dashboard is not built yet; Caddy serves web/dist (a placeholder page for now).
+  # Caddy serves the built React dashboard (web/Dockerfile) and proxies the API.
   caddy:
-    image: caddy:2
+    build: ./web
     restart: unless-stopped
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
@@ -33,7 +33,6 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./web/public:/srv/web:ro
       - caddy_data:/data
     depends_on:
       - api

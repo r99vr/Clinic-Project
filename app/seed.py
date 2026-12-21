@@ -171,6 +171,21 @@ def seed(session: Session, today: date) -> dict[str, int]:
     session.add_all(appointments)
     session.flush()
 
+    # Some recent bookings came from the agents, so the dashboard's "recovered" panel
+    # has history. Separate RNG so the rest of the data stays the same.
+    agent_rng = random.Random(7)
+    for appt in appointments:
+        # Upcoming bookings were made in the past, never "later today".
+        if appt.created_at > now:
+            appt.created_at = now - timedelta(minutes=agent_rng.randint(20, 60 * 48))
+        if appt.status == "cancelled" or appt.created_at < now - timedelta(days=30):
+            continue
+        roll = agent_rng.random()
+        if roll < 0.06:
+            appt.source = "waitlist"
+        elif roll < 0.12 and appt.service.recall_days:
+            appt.source = "recall"
+
     # --- Invoices and reviews for completed visits ---
     invoices, reviews = [], []
     for appt in appointments:
@@ -183,7 +198,7 @@ def seed(session: Session, today: date) -> dict[str, int]:
             amount_sar=appt.service.price_sar,
             status="paid" if paid else "pending",
             moyasar_payment_id=f"test_seed_{appt.id:05d}" if paid else None,
-            paid_at=appt.ends_at + timedelta(minutes=rng.randint(5, 240)) if paid else None,
+            paid_at=min(appt.ends_at + timedelta(minutes=rng.randint(5, 240)), now) if paid else None,
             created_at=appt.ends_at,
         )
         invoices.append(inv)
@@ -263,13 +278,27 @@ def seed(session: Session, today: date) -> dict[str, int]:
                      "starts_at": appt.starts_at.isoformat(), "seed": True},
             created_at=appt.created_at,
         ))
+    patient_of = {a.id: a.patient_id for a in appointments}
     for inv in invoices:
         if inv.paid_at and inv.paid_at > now - timedelta(days=2):
             events.append(Event(
                 type="invoice_paid", agent="payment", appointment_id=inv.appointment_id,
+                patient_id=patient_of[inv.appointment_id],
                 payload={"amount_sar": str(inv.amount_sar), "seed": True},
                 created_at=inv.paid_at,
             ))
+    for appt in appointments:
+        if appt.source == "waitlist" and appt.created_at > now - timedelta(days=2):
+            events.append(Event(
+                type="waitlist_slot_filled", agent="waitlist",
+                patient_id=appt.patient_id, appointment_id=appt.id,
+                payload={"new_appointment_id": appt.id, "service_name": appt.service.name,
+                         "doctor_name": appt.doctor.name,
+                         "starts_at": appt.starts_at.astimezone(TZ).isoformat(timespec="minutes"),
+                         "minutes_to_fill": agent_rng.randint(2, 14), "seed": True},
+                created_at=appt.created_at,
+            ))
+    events.sort(key=lambda e: e.created_at)
     session.add_all(events)
 
     return {
