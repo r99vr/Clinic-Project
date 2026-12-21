@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from pydantic_ai import Agent, RunContext
@@ -56,6 +56,7 @@ Rules:
 - Work out the service from what the patient says (e.g. "تنظيف" = cleaning). If unclear, ask one short question or show the service list.
 - The clinic opens only in the afternoon and evening (see `clinic_faq` hours). Never suggest a morning time; offer the earliest free time from `find_free_slots` instead.
 - Interpret relative dates ("بكرة", "بعد بكرة", "الأسبوع الجاي", "الخميس") against the current date given below. "الصبح" = morning, "الظهر/العصر" = afternoon, "المغرب/الليل" = evening.
+- When the patient names a clock time, pass it as `earliest_time`. A bare hour that the clinic is closed at in the morning (e.g. "٩") means the evening (21:00). A time is only "not available" if `find_free_slots` with that `earliest_time` doesn't return it.
 - Offer at most 3–4 options. When the patient picks one, call `book_appointment` right away with that exact doctor_id and starts_at from the slot list, then confirm the day, time, doctor and service.
 - Before cancelling, make sure which appointment the patient means (call `my_appointments`). If they have exactly one upcoming appointment and clearly ask to cancel, cancel it.
 - To change a time, use `reschedule_appointment` (not cancel + book).
@@ -127,15 +128,17 @@ async def find_free_slots(
     date_from: date,
     date_to: date | None = None,
     part_of_day: PartOfDay | None = None,
+    earliest_time: time | None = None,
     doctor_id: int | None = None,
 ) -> dict[str, Any]:
-    """Find free appointment start times for a service.
+    """Find free appointment start times for a service (at most 8, earliest first).
 
     Args:
         service_id: Service id from list_services.
         date_from: First day to search (YYYY-MM-DD, clinic-local).
         date_to: Last day to search, inclusive. Defaults to date_from. Use a range of a few days if the patient is flexible.
         part_of_day: Optional filter: morning, afternoon or evening.
+        earliest_time: Optional HH:MM (24h, clinic-local). When the patient names a time, pass it (e.g. "21:00" for "٩ الليل") so slots start from there.
         doctor_id: Optional, only when the patient asks for a specific doctor.
     """
     try:
@@ -147,6 +150,7 @@ async def find_free_slots(
                 date_to=date_to,
                 doctor_id=doctor_id,
                 part_of_day=part_of_day,
+                earliest_time=earliest_time,
                 now=ctx.deps.now(),
             )
     except BookingError as exc:

@@ -189,3 +189,9 @@ async def test_inactive_doctor_never_offered(session):
             session, patient_id=1, service_id=1, doctor_id=3, starts_at=local(2026, 12, 22, 17), now=NOW
         )
     assert e.value.code == "doctor_not_found"
+
+
+async def test_earliest_time_reaches_late_slots(session):
+    from datetime import time
+    slots = await booking.find_free_slots(session, service_id=1, date_from=TUE, earliest_time=time(21), now=NOW)
+    assert [s.starts_at for s in slots] == [local(2026, 12, 22, 21)] * 2 + [local(2026, 12, 22, 21, 30)] * 2
