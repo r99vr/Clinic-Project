@@ -92,6 +92,7 @@ async def test_events_after_joins_names_and_pages_forward(session):
 
 async def test_simulate_day_runs_jobs_and_logs_events(session_factory, monkeypatch):
     monkeypatch.setattr(simulate, "_JOBS", {})
+    monkeypatch.setattr(simulate, "_register_builtin", lambda: None)  # only the jobs below
     calls = []
 
     async def good(ctx):

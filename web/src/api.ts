@@ -19,6 +19,7 @@ export interface Appointment {
   ends_at: string;
   status: Status;
   source: string;
+  invoice_status: "pending" | "paid" | "failed" | "cancelled" | null;
 }
 
 export interface Today {
@@ -97,6 +98,8 @@ export const api = {
   today: () => call<Today>("/today"),
   recovered: () => call<Recovered>("/recovered"),
   events: () => call<AgentEvent[]>("/events?limit=60"),
+  completeVisit: (id: number) =>
+    call<{ id: number; status: Status }>(`/appointments/${id}/complete`, { method: "POST" }),
   simulateDay: () => call<SimulateResult>("/simulate-day", { method: "POST" }),
   streamUrl: (after: number) => {
     const q = new URLSearchParams({ after: String(after) });

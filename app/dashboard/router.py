@@ -15,6 +15,8 @@ from app.config import settings
 from app.dashboard import queries
 from app.dashboard.simulate import SimulateCtx, is_running, registered_jobs, simulate_day
 from app.db.session import SessionLocal
+from app.services.booking import BookingError
+from app.services.visits import complete_visit
 
 POLL_SECONDS = 1.0
 HEARTBEAT_SECONDS = 15.0
@@ -40,6 +42,18 @@ router = APIRouter(prefix="/api/dashboard", dependencies=[Depends(require_token)
 async def get_today() -> dict:
     async with SessionLocal() as s:
         return await queries.today(s)
+
+
+@router.post("/appointments/{appointment_id}/complete")
+async def post_complete_visit(appointment_id: int) -> dict:
+    """The "visit ended" button. The payment agent takes it from there."""
+    async with SessionLocal() as s:
+        try:
+            appt = await complete_visit(s, appointment_id)
+        except BookingError as exc:
+            raise HTTPException(404 if exc.code == "appointment_not_found" else 409, detail=exc.code) from exc
+        await s.commit()
+        return {"id": appt.id, "status": appt.status}
 
 
 @router.get("/recovered")

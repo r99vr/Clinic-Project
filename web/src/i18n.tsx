@@ -46,6 +46,18 @@ const dict = {
     offToday: "ما فيه دوام اليوم",
     noAppointments: "ما فيه مواعيد محجوزة",
     now: "الحين",
+    // appointment details
+    price: "السعر",
+    invoice: "الفاتورة",
+    invoiceStatus: { pending: "تنتظر الدفع", paid: "مدفوعة", failed: "ما تم الدفع", cancelled: "ملغاة" } as Record<
+      string,
+      string
+    >,
+    endVisit: "انتهت الزيارة",
+    endingVisit: "نسجّل…",
+    endVisitHint: "بيرسل وكيل الدفع الفاتورة للمريض في تيليقرام.",
+    endVisitFailed: "ما انسجلت الزيارة. حدّث الصفحة وجرّب مرة ثانية.",
+    close: "إغلاق",
     // feed
     feedTitle: "نشاط الوكلاء",
     link: { live: "مباشر", connecting: "يتصل…", offline: "مفصول" } as Record<string, string>,
@@ -63,7 +75,7 @@ const dict = {
     jobSent: (n: number) => `أرسل ${n}`,
     jobFailedCount: (n: number) => `فشل ${n}`,
     jobRan: "اشتغل",
-    job: { reminders: "التذكير بالمواعيد", recall: "الاستدعاء", plan_followup: "متابعة خطط العلاج" } as Record<
+    job: { reminders: "التذكير بالمواعيد", payment: "تذكير الفواتير", recall: "الاستدعاء", plan_followup: "متابعة خطط العلاج" } as Record<
       string,
       string
     >,
@@ -112,6 +124,17 @@ const dict = {
     offToday: "Not working today",
     noAppointments: "No appointments booked",
     now: "Now",
+    price: "Price",
+    invoice: "Invoice",
+    invoiceStatus: { pending: "Awaiting payment", paid: "Paid", failed: "Payment failed", cancelled: "Cancelled" } as Record<
+      string,
+      string
+    >,
+    endVisit: "End visit",
+    endingVisit: "Saving…",
+    endVisitHint: "The payment agent will send the patient their invoice on Telegram.",
+    endVisitFailed: "The visit wasn't saved. Reload the page and try again.",
+    close: "Close",
     feedTitle: "Agent activity",
     link: { live: "Live", connecting: "Connecting…", offline: "Offline" } as Record<string, string>,
     feedEmpty: "Bookings and agent actions show up here as they happen.",
@@ -127,7 +150,7 @@ const dict = {
     jobSent: (n: number) => `${n} sent`,
     jobFailedCount: (n: number) => `${n} failed`,
     jobRan: "Ran",
-    job: { reminders: "Appointment reminders", recall: "Recall", plan_followup: "Treatment plan follow-up" } as Record<
+    job: { reminders: "Appointment reminders", payment: "Invoice reminders", recall: "Recall", plan_followup: "Treatment plan follow-up" } as Record<
       string,
       string
     >,

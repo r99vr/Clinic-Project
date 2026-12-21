@@ -1,6 +1,8 @@
+import { useState } from "react";
 import type { Appointment, Doctor, Status, Today } from "../api";
 import { clock12, hourLabel, minutesOfDay } from "../format";
 import { useI18n } from "../i18n";
+import AppointmentDialog from "./AppointmentDialog";
 
 const STATUS: Record<Status, string> = {
   booked: "bg-paper border border-ink/25 text-ink",
@@ -32,11 +34,13 @@ function Block({
   start,
   span,
   pulse,
+  onOpen,
 }: {
   a: Appointment;
   start: number;
   span: number;
   pulse: boolean;
+  onOpen: () => void;
 }) {
   const { t, lang } = useI18n();
   const s = minutesOfDay(a.starts_at);
@@ -45,8 +49,10 @@ function Block({
   const width = (Math.max(e - s, 15) / span) * 100;
   const fromAgent = a.source === "waitlist" ? t.fromWaitlist : a.source === "recall" ? t.fromRecall : null;
   return (
-    <div
-      className={`@container absolute inset-y-1.5 overflow-hidden rounded-lg px-1.5 py-1.5 ${STATUS[a.status]} ${pulse ? "ring-pulse" : ""}`}
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`@container absolute inset-y-1.5 cursor-pointer overflow-hidden rounded-lg px-1.5 py-1.5 text-start ${STATUS[a.status]} ${pulse ? "ring-pulse" : ""}`}
       style={{ insetInlineStart: `calc(${right}% + 1px)`, width: `calc(${width}% - 2px)` }}
       title={`${a.patient}\n${a.service}\n${clock12(a.starts_at, lang)} – ${clock12(a.ends_at, lang)}\n${t.status[a.status]}${fromAgent ? ` (${fromAgent})` : ""}`}
     >
@@ -61,7 +67,7 @@ function Block({
           className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-rose"
         />
       )}
-    </div>
+    </button>
   );
 }
 
@@ -69,12 +75,16 @@ export default function Schedule({
   today,
   pulse,
   nowMs,
+  onChanged,
 }: {
   today: Today;
   pulse: Set<number>;
   nowMs: number;
+  onChanged: () => void;
 }) {
   const { t, lang, dir } = useI18n();
+  const [openId, setOpenId] = useState<number | null>(null);
+  const open = today.appointments.find((a) => a.id === openId);
   const center = `translateX(${dir === "rtl" ? 50 : -50}%)`;
   const { start, end } = spanOf(today.doctors);
   const span = end - start;
@@ -152,7 +162,14 @@ export default function Schedule({
                 ))}
                 {d.works_today ? (
                   appts.map((a) => (
-                    <Block key={a.id} a={a} start={start} span={span} pulse={pulse.has(a.id)} />
+                    <Block
+                      key={a.id}
+                      a={a}
+                      start={start}
+                      span={span}
+                      pulse={pulse.has(a.id)}
+                      onOpen={() => setOpenId(a.id)}
+                    />
                   ))
                 ) : (
                   <div className="absolute inset-1.5 flex items-center rounded-lg bg-enamel px-3 text-sm text-muted">
@@ -204,6 +221,15 @@ export default function Schedule({
           {t.byAgent}
         </li>
       </ul>
+
+      {open && (
+        <AppointmentDialog
+          a={open}
+          doctor={today.doctors.find((d) => d.id === open.doctor_id)?.name}
+          onClose={() => setOpenId(null)}
+          onChanged={onChanged}
+        />
+      )}
     </section>
   );
 }

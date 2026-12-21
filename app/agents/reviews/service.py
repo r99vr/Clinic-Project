@@ -25,8 +25,7 @@ from app.services.booking import as_utc_db, to_local
 log = logging.getLogger(__name__)
 
 AGENT = "reviews"
-# [GUESS] The payment agent isn't built yet; it should write `invoice_paid`
-# (appointment_id set) when Moyasar confirms a payment.
+# Written by the payment agent (app/agents/payment) with appointment_id set.
 TRIGGER_EVENTS = ("invoice_paid",)
 GOOD_RATING = 4
 # [GUESS] How long we wait for a comment after a low rating before telling the
