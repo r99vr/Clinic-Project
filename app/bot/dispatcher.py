@@ -1,0 +1,20 @@
+from __future__ import annotations
+
+from aiogram import Bot, Dispatcher
+from aiogram.client.default import DefaultBotProperties
+
+from app.bot.handlers import router
+from app.bot.rate_limit import RateLimitMiddleware
+from app.config import settings
+
+
+def build_bot() -> Bot:
+    # Plain text replies: the model's output must not be parsed as HTML/Markdown.
+    return Bot(settings.telegram_bot_token, default=DefaultBotProperties(parse_mode=None))
+
+
+def build_dispatcher() -> Dispatcher:
+    dp = Dispatcher()
+    dp.message.outer_middleware(RateLimitMiddleware(settings.reception_max_messages_per_hour))
+    dp.include_router(router)
+    return dp
