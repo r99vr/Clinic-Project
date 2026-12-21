@@ -94,11 +94,12 @@ def _emit(
     patient_id: int | None,
     appointment_id: int | None = None,
     payload: dict | None = None,
+    agent: str = AGENT,
 ) -> None:
     session.add(
         Event(
             type=type_,
-            agent=AGENT,
+            agent=agent,
             patient_id=patient_id,
             appointment_id=appointment_id,
             payload=payload or {},
@@ -406,7 +407,10 @@ async def cancel_appointment(
     appointment_id: int,
     reason: str | None = None,
     now: datetime | None = None,
+    agent: str = AGENT,
+    source: str | None = None,
 ) -> Appointment:
+    """`agent`/`source` say who cancelled (e.g. agent="reminder", source="reminder_button")."""
     now = now or now_utc()
     appt = await _get_own_active(session, patient_id, appointment_id, now)
     appt.status = "cancelled"
@@ -414,8 +418,17 @@ async def cancel_appointment(
     payload = _appt_payload(appt)
     if reason:
         payload["reason"] = reason[:500]
+    if source:
+        payload["source"] = source
     # The waitlist agent listens for this event to offer the freed slot.
-    _emit(session, "appointment_cancelled", patient_id=patient_id, appointment_id=appt.id, payload=payload)
+    _emit(
+        session,
+        "appointment_cancelled",
+        patient_id=patient_id,
+        appointment_id=appt.id,
+        payload=payload,
+        agent=agent,
+    )
     await session.flush()
     return appt
 

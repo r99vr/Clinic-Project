@@ -4,6 +4,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 
 from app.bot.handlers import router
+from app.bot.reminder_handlers import router as reminder_router
 from app.bot.rate_limit import RateLimitMiddleware
 from app.config import settings
 
@@ -16,5 +17,7 @@ def build_bot() -> Bot:
 def build_dispatcher() -> Dispatcher:
     dp = Dispatcher()
     dp.message.outer_middleware(RateLimitMiddleware(settings.reception_max_messages_per_hour))
+    # Button routers first; the reception router catches all remaining text.
+    dp.include_router(reminder_router)
     dp.include_router(router)
     return dp
