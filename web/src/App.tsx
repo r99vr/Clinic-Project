@@ -4,6 +4,7 @@ import Schedule from "./components/Schedule";
 import SimulateDay from "./components/SimulateDay";
 import TokenGate from "./components/TokenGate";
 import { longDate } from "./format";
+import { useI18n } from "./i18n";
 import { useDashboard, useNow } from "./useDashboard";
 
 function Tooth() {
@@ -19,6 +20,7 @@ function Tooth() {
 }
 
 export default function App() {
+  const { t, lang, toggle } = useI18n();
   const d = useDashboard();
   const nowMs = useNow();
 
@@ -29,20 +31,29 @@ export default function App() {
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <Tooth />
         <div className="me-auto">
-          <h1 className="text-xl font-semibold leading-tight">عيادة الابتسامة</h1>
-          <p className="text-sm text-ink-soft">{d.today ? longDate(d.today.date) : "\u00a0"}</p>
+          <h1 className="text-xl font-semibold leading-tight">{t.clinicName}</h1>
+          <p className="text-sm text-ink-soft">{d.today ? longDate(d.today.date, lang) : "\u00a0"}</p>
         </div>
+        <button
+          type="button"
+          onClick={toggle}
+          lang={lang === "ar" ? "en" : "ar"}
+          aria-label={t.switchToLabel}
+          className="rounded-xl border border-line bg-paper px-3.5 py-2.5 text-[15px] font-medium text-ink-soft transition-colors hover:border-ink/30 hover:text-ink"
+        >
+          {t.switchTo}
+        </button>
         <SimulateDay onDone={d.refreshPanels} />
       </header>
 
       {d.error && (
         <p role="alert" className="rounded-xl bg-rose-soft px-4 py-3 text-sm text-ink">
-          {d.error}
+          {t.serverDown}
         </p>
       )}
 
       {!d.today || !d.recovered ? (
-        !d.error && <p className="py-20 text-center text-muted">نجهّز اللوحة…</p>
+        !d.error && <p className="py-20 text-center text-muted">{t.loading}</p>
       ) : (
         <div className="grid min-h-0 flex-1 gap-5 md:grid-cols-[minmax(0,1fr)_17.5rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
           <main className="flex min-w-0 flex-col gap-5 md:overflow-y-auto">
