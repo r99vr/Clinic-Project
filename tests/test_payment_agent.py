@@ -227,6 +227,32 @@ async def test_dashboard_end_visit_endpoint(session_factory, monkeypatch):
         assert (await client.post("/api/dashboard/appointments/9999/complete", headers=headers)).status_code == 404
 
 
+async def test_staff_record_a_payment_at_the_clinic(session_factory, monkeypatch):
+    monkeypatch.setattr(dashboard_router, "SessionLocal", session_factory)
+    monkeypatch.setattr(dashboard_router.settings, "dashboard_token", "")
+    async with session_factory() as s:
+        s.add(Patient(id=10, name="بدون تيليقرام"))
+        await s.commit()
+    no_telegram = await _ended_visit(session_factory, patient_id=10)
+    on_telegram = await _ended_visit(session_factory, starts_at=TODAY_4PM + timedelta(hours=1))
+    ctx = _ctx(session_factory)
+    app = FastAPI()
+    app.include_router(dashboard_router.router)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as client:
+        url = "/api/dashboard/appointments/{}/pay"
+        assert (await client.post(url.format(no_telegram))).status_code == 404  # no invoice yet
+        for appt_id in (no_telegram, on_telegram):
+            await pay.invoice_visit(ctx, appt_id)
+            assert (await client.post(url.format(appt_id))).json() == {"id": appt_id, "invoice_status": "paid"}
+            assert (await client.post(url.format(appt_id))).status_code == 409
+    async with session_factory() as s:
+        paid = (await s.scalars(select(Event).where(Event.type == "invoice_paid").order_by(Event.id))).all()
+    assert [(e.appointment_id, e.payload["method"]) for e in paid] == [(no_telegram, "clinic"), (on_telegram, "clinic")]
+    # The pay button already sitting in the patient's chat can't charge them again.
+    invoice = await _invoice(session_factory, on_telegram)
+    assert "مدفوعة من قبل" in await pay.pay(ctx, invoice_id=invoice.id, chat_id=111)
+
+
 async def test_simulate_day_knows_the_payment_job(monkeypatch):
     monkeypatch.setattr(simulate, "_JOBS", {})
     assert "payment" in [j.name for j in simulate.registered_jobs()]

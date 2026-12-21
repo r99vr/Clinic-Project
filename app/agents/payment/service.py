@@ -4,12 +4,12 @@ There is no payment gateway: the "pay" button in Telegram marks the invoice as
 paid right away and no money moves. The messages say so.
 
 Flow: `visit_completed` -> invoice + message with a pay button -> the patient
-taps it -> `invoice_paid`, which the reviews agent listens to. An invoice still
+taps it, or staff record a payment at the clinic -> `invoice_paid`, which the reviews agent listens to. An invoice still
 unpaid after REMIND_AFTER gets one reminder (invoices.reminder_sent_at), and the
 dashboard counts invoices paid after that as recovered money.
 
 Events (agent="payment", appointment_id always set, payload has invoice_id and amount_sar):
-invoice_created, invoice_sent, invoice_send_failed (payload.reason), invoice_paid,
+invoice_created, invoice_sent, invoice_send_failed (payload.reason), invoice_paid (payload.method: fake/clinic),
 payment_reminder_sent, payment_reminder_failed.
 """
 
@@ -22,6 +22,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import exists, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.common import WorkerCtx, emit
 from app.agents.formatting import ar_datetime, ar_digits
@@ -29,7 +30,7 @@ from app.agents.payment import llm
 from app.agents.reception.faq import CLINIC_NAME
 from app.bot.sender import Button, Keyboard
 from app.db.models import Appointment, Doctor, Event, Invoice, Patient, Service
-from app.services.booking import to_local
+from app.services.booking import BookingError, now_utc, to_local
 
 log = logging.getLogger(__name__)
 
@@ -153,6 +154,34 @@ async def invoice_missed_visits(ctx: WorkerCtx) -> int:
 # ---------------------------------------------------------------- payment
 
 
+def _mark_paid(session: AsyncSession, invoice: Invoice, *, patient_id: int, method: str, now: datetime) -> None:
+    invoice.status = "paid"
+    invoice.paid_at = now
+    emit(
+        session, "invoice_paid", agent=AGENT, patient_id=patient_id, appointment_id=invoice.appointment_id,
+        payload={**_facts(invoice), "method": method, "after_reminder": invoice.reminder_sent_at is not None},
+    )
+
+
+async def pay_at_clinic(session: AsyncSession, appointment_id: int, *, now: datetime | None = None) -> Invoice:
+    """Staff recorded a payment made at the front desk. The caller commits."""
+    row = (
+        await session.execute(
+            select(Invoice, Appointment.patient_id)
+            .join(Appointment, Appointment.id == Invoice.appointment_id)
+            .where(Invoice.appointment_id == appointment_id)
+            .with_for_update(of=Invoice)
+        )
+    ).first()
+    if row is None:
+        raise BookingError("invoice_not_found", "This visit has no invoice")
+    invoice, patient_id = row
+    if invoice.status in ("paid", "cancelled"):
+        raise BookingError("invoice_not_payable", f"Invoice is {invoice.status}")
+    _mark_paid(session, invoice, patient_id=patient_id, method="clinic", now=now or now_utc())
+    return invoice
+
+
 async def pay(ctx: WorkerCtx, *, invoice_id: int, chat_id: int) -> str:
     """The patient tapped the pay button. Returns the text to show them."""
     async with ctx.session_factory() as s:
@@ -173,14 +202,9 @@ async def pay(ctx: WorkerCtx, *, invoice_id: int, chat_id: int) -> str:
             return f"الفاتورة رقم {ar_digits(invoice.id)} مدفوعة من قبل، شكرًا لك 🙏"
         if invoice.status == "cancelled":
             return f"الفاتورة رقم {ar_digits(invoice.id)} ملغاة، ما عليك شي 🙏"
-        invoice.status = "paid"
-        invoice.paid_at = ctx.now()
         # The column predates the decision to fake payments; "fake_" marks these rows.
         invoice.moyasar_payment_id = f"fake_{uuid.uuid4().hex}"
-        emit(
-            s, "invoice_paid", agent=AGENT, patient_id=patient.id, appointment_id=appt.id,
-            payload={**_facts(invoice), "method": "fake", "after_reminder": invoice.reminder_sent_at is not None},
-        )
+        _mark_paid(s, invoice, patient_id=patient.id, method="fake", now=ctx.now())
         await s.commit()
         return (
             f"✅ تم الدفع، شكرًا {patient.name}!\n"

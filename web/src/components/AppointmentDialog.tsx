@@ -3,7 +3,7 @@ import { api, type Appointment } from "../api";
 import { clock12, sar } from "../format";
 import { useI18n } from "../i18n";
 
-/** Details of one appointment, with the "visit ended" button that starts the payment agent. */
+/** Details of one appointment, with the one step staff can take next: end the visit, then record a payment at the clinic. */
 export default function AppointmentDialog({
   a,
   doctor,
@@ -13,23 +13,29 @@ export default function AppointmentDialog({
   a: Appointment;
   doctor?: string;
   onClose: () => void;
-  onChanged: () => void;
+  onChanged: () => Promise<void>;
 }) {
   const { t, lang } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<"idle" | "saving" | "failed">("idle");
-  const active = a.status === "booked" || a.status === "confirmed";
+  const step =
+    a.status === "booked" || a.status === "confirmed"
+      ? { label: t.endVisit, hint: t.endVisitHint, run: () => api.completeVisit(a.id) }
+      : a.invoice_status === "pending" || a.invoice_status === "failed"
+        ? { label: t.payAtClinic, hint: t.payAtClinicHint, run: () => api.payAtClinic(a.id) }
+        : null;
 
   useEffect(() => {
     ref.current?.showModal();
   }, []);
 
-  async function endVisit() {
+  // The dialog stays open: after ending the visit, the invoice shows up here a moment later.
+  async function save(run: () => Promise<unknown>) {
     setState("saving");
     try {
-      await api.completeVisit(a.id);
-      onChanged();
-      onClose();
+      await run();
+      await onChanged();
+      setState("idle");
     } catch {
       setState("failed");
     }
@@ -77,22 +83,22 @@ export default function AppointmentDialog({
           ))}
         </dl>
 
-        {active && <p className="mt-4 text-xs leading-relaxed text-muted">{t.endVisitHint}</p>}
+        {step && <p className="mt-4 text-xs leading-relaxed text-muted">{step.hint}</p>}
         {state === "failed" && (
           <p role="alert" className="mt-3 text-sm text-rose">
-            {t.endVisitFailed}
+            {t.saveFailed}
           </p>
         )}
 
         <div className="mt-4 flex gap-2">
-          {active && (
+          {step && (
             <button
               type="button"
-              onClick={endVisit}
+              onClick={() => save(step.run)}
               disabled={state === "saving"}
               className="flex-1 rounded-xl bg-ink px-4 py-2.5 text-[15px] font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
             >
-              {state === "saving" ? t.endingVisit : t.endVisit}
+              {state === "saving" ? t.saving : step.label}
             </button>
           )}
           <button

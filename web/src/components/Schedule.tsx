@@ -80,7 +80,7 @@ export default function Schedule({
   today: Today;
   pulse: Set<number>;
   nowMs: number;
-  onChanged: () => void;
+  onChanged: () => Promise<void>;
 }) {
   const { t, lang, dir } = useI18n();
   const [openId, setOpenId] = useState<number | null>(null);

@@ -170,7 +170,10 @@ export function describe(e: AgentEvent, today: string, lang: Lang): Described {
     case "invoice_paid": {
       const amount = sar(Number(p.amount_sar ?? 0));
       return {
-        text: L(`${who} دفع ${amount} ريال`, `${who} paid ${amount} SAR`),
+        text:
+          p.method === "clinic"
+            ? L(`${who} دفع ${amount} ريال في العيادة`, `${who} paid ${amount} SAR at the clinic`)
+            : L(`${who} دفع ${amount} ريال`, `${who} paid ${amount} SAR`),
         tone: "money",
         touchesSchedule: true,
       };

@@ -10,6 +10,7 @@ from collections.abc import AsyncIterator
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 
+from app.agents.payment.service import pay_at_clinic
 from app.bot.webhook import get_bot
 from app.config import settings
 from app.dashboard import queries
@@ -54,6 +55,18 @@ async def post_complete_visit(appointment_id: int) -> dict:
             raise HTTPException(404 if exc.code == "appointment_not_found" else 409, detail=exc.code) from exc
         await s.commit()
         return {"id": appt.id, "status": appt.status}
+
+
+@router.post("/appointments/{appointment_id}/pay")
+async def post_pay_at_clinic(appointment_id: int) -> dict:
+    """The "paid at the clinic" button (cash or card at the front desk)."""
+    async with SessionLocal() as s:
+        try:
+            invoice = await pay_at_clinic(s, appointment_id)
+        except BookingError as exc:
+            raise HTTPException(404 if exc.code == "invoice_not_found" else 409, detail=exc.code) from exc
+        await s.commit()
+        return {"id": appointment_id, "invoice_status": invoice.status}
 
 
 @router.get("/recovered")

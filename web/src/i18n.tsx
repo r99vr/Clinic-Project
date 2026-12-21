@@ -54,9 +54,11 @@ const dict = {
       string
     >,
     endVisit: "انتهت الزيارة",
-    endingVisit: "نسجّل…",
+    saving: "نسجّل…",
     endVisitHint: "بيرسل وكيل الدفع الفاتورة للمريض في تيليقرام.",
-    endVisitFailed: "ما انسجلت الزيارة. حدّث الصفحة وجرّب مرة ثانية.",
+    payAtClinic: "دفع في العيادة",
+    payAtClinicHint: "إذا دفع المريض عند الاستقبال، سجّلها هنا.",
+    saveFailed: "ما انحفظ التغيير. حدّث الصفحة وجرّب مرة ثانية.",
     close: "إغلاق",
     // feed
     feedTitle: "نشاط الوكلاء",
@@ -131,9 +133,11 @@ const dict = {
       string
     >,
     endVisit: "End visit",
-    endingVisit: "Saving…",
+    saving: "Saving…",
     endVisitHint: "The payment agent will send the patient their invoice on Telegram.",
-    endVisitFailed: "The visit wasn't saved. Reload the page and try again.",
+    payAtClinic: "Paid at clinic",
+    payAtClinicHint: "If the patient paid at the front desk, record it here.",
+    saveFailed: "The change wasn't saved. Reload the page and try again.",
     close: "Close",
     feedTitle: "Agent activity",
     link: { live: "Live", connecting: "Connecting…", offline: "Offline" } as Record<string, string>,

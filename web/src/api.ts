@@ -100,6 +100,8 @@ export const api = {
   events: () => call<AgentEvent[]>("/events?limit=60"),
   completeVisit: (id: number) =>
     call<{ id: number; status: Status }>(`/appointments/${id}/complete`, { method: "POST" }),
+  payAtClinic: (id: number) =>
+    call<{ id: number; invoice_status: string }>(`/appointments/${id}/pay`, { method: "POST" }),
   simulateDay: () => call<SimulateResult>("/simulate-day", { method: "POST" }),
   streamUrl: (after: number) => {
     const q = new URLSearchParams({ after: String(after) });
