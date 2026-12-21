@@ -4,7 +4,7 @@
 clinic. Replace it with the real answers before the demo.
 """
 
-CLINIC_NAME = "عيادة الابتسامة لطب الأسنان"  # [GUESS]
+CLINIC_NAME = "عيادة ASM"  # owner chose this name (21 Dec), same as the Telegram bot
 
 FAQ: dict[str, str] = {
     "location": "السبتية الشرقية، شارع الملك فهد، بجانب صيدلية النهدي. فيه مواقف قدام العيادة.",  # [GUESS]
