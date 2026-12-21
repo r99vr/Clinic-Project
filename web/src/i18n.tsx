@@ -6,8 +6,8 @@ const STORAGE_KEY = "clinic-dashboard-lang";
 
 const dict = {
   ar: {
-    clinicName: "عيادة الابتسامة",
-    pageTitle: "لوحة عيادة الابتسامة",
+    clinicName: "عيادة ASM",
+    pageTitle: "لوحة عيادة ASM",
     switchTo: "English",
     switchToLabel: "Switch to English",
     loading: "نجهّز اللوحة…",
@@ -74,8 +74,8 @@ const dict = {
     tokenOpen: "افتح اللوحة",
   },
   en: {
-    clinicName: "Smile Dental Clinic",
-    pageTitle: "Smile Dental Clinic dashboard",
+    clinicName: "ASM Clinic",
+    pageTitle: "ASM Clinic dashboard",
     switchTo: "العربية",
     switchToLabel: "التبديل إلى العربية",
     loading: "Loading the dashboard…",
