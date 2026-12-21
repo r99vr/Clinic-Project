@@ -5,15 +5,27 @@ from sqlalchemy import text
 
 from app.bot.webhook import router as telegram_router
 from app.bot.webhook import get_bot, setup_bot, shutdown_bot
+from app.config import settings
 from app.db.session import SessionLocal
 from app.scheduler import start_scheduler, stop_scheduler
+from app.workers.runner import EventWorker
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await setup_bot()
     start_scheduler(get_bot())
+    worker: EventWorker | None = None
+    bot = get_bot()
+    if bot is not None and settings.workers_enabled:
+        from app.bot.sender import TelegramMessenger
+        from app.workers.agents import build_worker
+
+        worker = build_worker(SessionLocal, TelegramMessenger(bot))
+        worker.start()
     yield
+    if worker is not None:
+        await worker.stop()
     stop_scheduler()
     await shutdown_bot()
 
