@@ -24,7 +24,11 @@ scheduler = AsyncIOScheduler(timezone=timezone.utc)
 
 
 def register_jobs(bot: Bot) -> None:
+    from app.agents.common import WorkerCtx
+    from app.agents.plan_followup.service import run_plan_followups
+    from app.agents.recall.service import run_recall
     from app.agents.reminder.agent import run_reminders
+    from app.bot.sender import TelegramMessenger
     from app.db.session import SessionLocal
 
     if settings.reminders_enabled:
@@ -38,6 +42,25 @@ def register_jobs(bot: Bot) -> None:
             max_instances=1,
             coalesce=True,
         )
+
+    ctx = WorkerCtx(session_factory=SessionLocal, messenger=TelegramMessenger(bot))
+    for name, job, enabled, hour in (
+        ("recall", run_recall, settings.recall_enabled, settings.recall_hour),
+        ("plan_followup", run_plan_followups, settings.plan_followup_enabled, settings.plan_followup_hour),
+    ):
+        if enabled:
+            scheduler.add_job(
+                job,
+                "cron",
+                hour=hour,
+                timezone=settings.clinic_timezone,
+                args=[ctx],
+                id=name,
+                replace_existing=True,
+                max_instances=1,
+                coalesce=True,
+                misfire_grace_time=3600,
+            )
 
 
 def start_scheduler(bot: Bot | None) -> None:

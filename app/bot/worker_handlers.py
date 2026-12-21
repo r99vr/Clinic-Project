@@ -1,6 +1,7 @@
 """Telegram handlers for the worker agents' buttons and typed answers.
 
 - "wl:a:<waitlist_id>" / "wl:d:<waitlist_id>": accept / decline a waitlist offer.
+- "rc:..." / "pf:...": recall and treatment-plan messages (see app/agents/outreach.py).
 - "rv:<appointment_id>:<rating>": a star rating.
 - A typed message while an offer is open, or right after a low rating, is
   handled here; anything else falls through to the reception agent.
@@ -14,11 +15,12 @@ from aiogram import F, Router
 from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.types import CallbackQuery, Message
 
+from app.agents import outreach
 from app.agents.common import WorkerCtx
 from app.agents.reviews import service as reviews
 from app.agents.waitlist import llm as waitlist_llm
 from app.agents.waitlist import service as waitlist
-from app.bot.sender import TelegramMessenger
+from app.bot.sender import Keyboard, TelegramMessenger, to_markup
 from app.db.session import SessionLocal
 
 log = logging.getLogger(__name__)
@@ -30,13 +32,13 @@ def _ctx(bot) -> WorkerCtx:
     return WorkerCtx(session_factory=SessionLocal, messenger=TelegramMessenger(bot))
 
 
-async def _finish(cb: CallbackQuery, text: str) -> None:
+async def _finish(cb: CallbackQuery, text: str, buttons: Keyboard | None = None) -> None:
     await cb.answer()
     if cb.message is not None:
         try:
-            await cb.message.edit_text(text, reply_markup=None)
+            await cb.message.edit_text(text, reply_markup=to_markup(buttons))
         except Exception:  # message too old to edit: send instead
-            await cb.message.answer(text)
+            await cb.message.answer(text, reply_markup=to_markup(buttons))
 
 
 @router.callback_query(F.data.startswith("wl:"))
@@ -67,6 +69,13 @@ async def on_rating_button(cb: CallbackQuery) -> None:
     chat_id = cb.from_user.id if cb.message is None else cb.message.chat.id
     text = await reviews.record_rating(_ctx(cb.bot), appointment_id=appointment_id, rating=rating, chat_id=chat_id)
     await _finish(cb, text)
+
+
+@router.callback_query(F.data.startswith("rc:") | F.data.startswith("pf:"))
+async def on_outreach_button(cb: CallbackQuery) -> None:
+    chat_id = cb.from_user.id if cb.message is None else cb.message.chat.id
+    reply = await outreach.press(_ctx(cb.bot), data=cb.data or "", chat_id=chat_id)
+    await _finish(cb, reply.text, reply.buttons)
 
 
 @router.message(F.text)

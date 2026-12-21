@@ -42,6 +42,7 @@ const dict = {
     } as Record<string, string>,
     fromWaitlist: "من قائمة الانتظار",
     fromRecall: "من الاستدعاء",
+    fromPlan: "من متابعة العلاج",
     byAgent: "جابه وكيل",
     offToday: "ما فيه دوام اليوم",
     noAppointments: "ما فيه مواعيد محجوزة",
@@ -62,6 +63,7 @@ const dict = {
     jobError: "صار خطأ، شوف سجل الخادم",
     jobSent: (n: number) => `أرسل ${n}`,
     jobFailedCount: (n: number) => `فشل ${n}`,
+    jobNeedsCall: (n: number) => `يحتاج اتصال ${n}`,
     jobRan: "اشتغل",
     job: { reminders: "التذكير بالمواعيد", recall: "الاستدعاء", plan_followup: "متابعة خطط العلاج" } as Record<
       string,
@@ -108,6 +110,7 @@ const dict = {
     } as Record<string, string>,
     fromWaitlist: "from the waitlist",
     fromRecall: "from a recall",
+    fromPlan: "from a plan follow-up",
     byAgent: "Brought in by an agent",
     offToday: "Not working today",
     noAppointments: "No appointments booked",
@@ -126,6 +129,7 @@ const dict = {
     jobError: "Failed, see the server log",
     jobSent: (n: number) => `${n} sent`,
     jobFailedCount: (n: number) => `${n} failed`,
+    jobNeedsCall: (n: number) => `${n} to call`,
     jobRan: "Ran",
     job: { reminders: "Appointment reminders", recall: "Recall", plan_followup: "Treatment plan follow-up" } as Record<
       string,

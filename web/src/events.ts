@@ -54,12 +54,19 @@ export function describe(e: AgentEvent, today: string, lang: Lang): Described {
   switch (e.type) {
     case "patient_registered":
       return { text: L(`${who} سجّل في البوت لأول مرة`, `${who} joined the bot`), tone: "neutral" };
-    case "appointment_booked":
+    case "appointment_booked": {
+      const via =
+        p.source === "recall"
+          ? L(" بعد رسالة الاستدعاء", " after a recall message")
+          : p.source === "plan_followup"
+            ? L(" بعد متابعة خطة العلاج", " after a plan follow-up")
+            : "";
       return {
-        text: L(`${who} حجز ${service} ${at}${withDoctor}`, `${who} booked ${service} ${at}${withDoctor}`),
-        tone: "good",
+        text: L(`${who} حجز ${service} ${at}${withDoctor}${via}`, `${who} booked ${service} ${at}${withDoctor}${via}`),
+        tone: via ? "money" : "good",
         touchesSchedule: true,
       };
+    }
     case "appointment_cancelled": {
       const byButton = p.source === "reminder_button" ? L(" من زر التذكير", " from the reminder button") : "";
       return {
@@ -132,6 +139,37 @@ export function describe(e: AgentEvent, today: string, lang: Lang): Described {
     }
     case "reminder_failed":
       return { text: L(`ما وصل التذكير لـ${who}`, `The reminder didn't reach ${who}`), tone: "bad" };
+    case "recall_sent":
+      return {
+        text: L(`راسل ${who}: جا وقت ${service}`, `Wrote to ${who}: time for ${service}`),
+        tone: "neutral",
+      };
+    case "plan_followup_sent":
+      return {
+        text: L(`ذكّر ${who} بالخطوة الجاية في خطته: ${service}`, `Reminded ${who} of the next step in their plan: ${service}`),
+        tone: "neutral",
+      };
+    case "recall_failed":
+    case "plan_followup_failed":
+      return { text: L(`ما وصلت الرسالة لـ${who}`, `The message didn't reach ${who}`), tone: "bad" };
+    case "recall_needs_call":
+    case "plan_followup_needs_call": {
+      const why =
+        p.reason === "no_telegram"
+          ? L("ما عنده تيليقرام", "not on Telegram")
+          : L("ما حجز بعد الرسايل", "no booking after our messages");
+      return {
+        text: L(`${who} يحتاج اتصال بخصوص ${service} (${why})`, `Call ${who} about ${service} (${why})`),
+        tone: "neutral",
+      };
+    }
+    case "recall_snoozed":
+    case "plan_followup_snoozed":
+      return { text: L(`${who} طلب نذكّره بعدين بـ${service}`, `${who} asked to be reminded later about ${service}`), tone: "neutral" };
+    case "plan_step_done":
+      return { text: L(`${who} خلّص خطوة من خطته: ${service}`, `${who} finished a plan step: ${service}`), tone: "good" };
+    case "plan_completed":
+      return { text: L(`${who} أكمل خطة العلاج «${p.title}»`, `${who} completed the treatment plan "${iso(p.title ?? "")}"`), tone: "good" };
     case "invoice_paid": {
       const amount = sar(Number(p.amount_sar ?? 0));
       return {

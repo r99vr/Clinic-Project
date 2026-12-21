@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     reminders_enabled: bool = True
     reminder_interval_seconds: int = 60
     reminder_use_llm: bool = True
+    # Recall and treatment-plan follow-up agents: once a day at this clinic-local hour.
+    recall_enabled: bool = True
+    recall_hour: int = 9
+    plan_followup_enabled: bool = True
+    plan_followup_hour: int = 10
     moyasar_secret_key: str = ""
     moyasar_publishable_key: str = ""
     google_review_url: str = ""

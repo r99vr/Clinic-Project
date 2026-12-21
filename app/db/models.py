@@ -128,7 +128,7 @@ class Appointment(TimestampMixin, Base):
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(String(20), server_default="booked")
-    # Where the booking came from: telegram / dashboard / waitlist / seed.
+    # Where the booking came from: telegram / dashboard / waitlist / recall / plan_followup.
     source: Mapped[str] = mapped_column(String(20), server_default="telegram")
     notes: Mapped[str | None] = mapped_column(Text)
     reminder_24h_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

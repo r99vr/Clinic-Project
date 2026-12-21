@@ -14,6 +14,7 @@ from typing import Any
 from pydantic_ai import Agent, RunContext
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.agents import outreach
 from app.agents.reception.faq import CLINIC_NAME, FAQ
 from app.config import settings
 from app.services import booking
@@ -171,12 +172,16 @@ async def book_appointment(
     """
     try:
         async with ctx.deps.session_factory() as s:
+            source = await outreach.booking_source(
+                s, patient_id=ctx.deps.patient_id, service_id=service_id, now=ctx.deps.now()
+            )
             appt = await booking.book_appointment(
                 s,
                 patient_id=ctx.deps.patient_id,
                 service_id=service_id,
                 doctor_id=doctor_id,
                 starts_at=_parse_dt(starts_at),
+                source=source,
                 now=ctx.deps.now(),
             )
             await s.commit()
