@@ -78,6 +78,26 @@ async def _run_reminders(ctx: SimulateCtx) -> Any:
     return await run_reminders(bot=ctx.bot, session_factory=ctx.session_factory)
 
 
+def _worker_ctx(ctx: SimulateCtx) -> Any:
+    from app.agents.common import WorkerCtx
+    from app.bot.sender import TelegramMessenger
+
+    assert ctx.bot is not None
+    return WorkerCtx(session_factory=ctx.session_factory, messenger=TelegramMessenger(ctx.bot))
+
+
+async def _run_recall(ctx: SimulateCtx) -> Any:
+    from app.agents.recall.service import run_recall
+
+    return await run_recall(_worker_ctx(ctx))
+
+
+async def _run_plan_followups(ctx: SimulateCtx) -> Any:
+    from app.agents.plan_followup.service import run_plan_followups
+
+    return await run_plan_followups(_worker_ctx(ctx))
+
+
 async def _run_payment_reminders(ctx: SimulateCtx) -> Any:
     from app.agents.common import WorkerCtx
     from app.agents.payment.service import remind_unpaid
@@ -92,6 +112,10 @@ async def _run_payment_reminders(ctx: SimulateCtx) -> Any:
 def _register_builtin() -> None:
     if "reminders" not in _JOBS:
         register_simulated_job("reminders", "التذكير بالمواعيد", _run_reminders)
+    if "recall" not in _JOBS:
+        register_simulated_job("recall", "الاستدعاء", _run_recall)
+    if "plan_followup" not in _JOBS:
+        register_simulated_job("plan_followup", "متابعة خطط العلاج", _run_plan_followups)
     if "payment" not in _JOBS:
         register_simulated_job("payment", "تذكير الفواتير", _run_payment_reminders)
 

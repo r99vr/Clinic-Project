@@ -9,6 +9,7 @@ function jobLine(j: SimulateJob, t: Strings): string {
   if (typeof r.sent === "number") {
     const parts = [t.jobSent(r.sent)];
     if (r.failed) parts.push(t.jobFailedCount(r.failed));
+    if (r.needs_call) parts.push(t.jobNeedsCall(r.needs_call));
     return parts.join(" / ");
   }
   return t.jobRan;

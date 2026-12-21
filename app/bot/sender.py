@@ -34,7 +34,7 @@ class Messenger(Protocol):
         """Replace a message's text and remove its buttons. Never raises."""
 
 
-def _markup(buttons: Keyboard | None) -> InlineKeyboardMarkup | None:
+def to_markup(buttons: Keyboard | None) -> InlineKeyboardMarkup | None:
     if not buttons:
         return None
     return InlineKeyboardMarkup(
@@ -48,7 +48,7 @@ class TelegramMessenger:
 
     async def send(self, chat_id: int, text: str, buttons: Keyboard | None = None) -> int | None:
         try:
-            msg = await self.bot.send_message(chat_id, text, reply_markup=_markup(buttons))
+            msg = await self.bot.send_message(chat_id, text, reply_markup=to_markup(buttons))
         except TelegramAPIError:
             log.warning("Telegram send to %s failed", chat_id, exc_info=True)
             return None

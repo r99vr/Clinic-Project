@@ -363,6 +363,7 @@ async def book_appointment(
     starts_at: datetime,
     source: str = "telegram",
     now: datetime | None = None,
+    agent: str = AGENT,
 ) -> Appointment:
     now = now or now_utc()
     service = await _get_service(session, service_id)
@@ -381,7 +382,8 @@ async def book_appointment(
         "appointment_booked",
         patient_id=patient_id,
         appointment_id=appt.id,
-        payload=_appt_payload(appt, service, doctor),
+        payload={**_appt_payload(appt, service, doctor), "source": source},
+        agent=agent,
     )
     await session.flush()
     return appt

@@ -47,7 +47,7 @@ function Block({
   const e = minutesOfDay(a.ends_at);
   const right = ((s - start) / span) * 100;
   const width = (Math.max(e - s, 15) / span) * 100;
-  const fromAgent = a.source === "waitlist" ? t.fromWaitlist : a.source === "recall" ? t.fromRecall : null;
+  const fromAgent = a.source === "waitlist" ? t.fromWaitlist : a.source === "recall" ? t.fromRecall : a.source === "plan_followup" ? t.fromPlan : null;
   return (
     <button
       type="button"
