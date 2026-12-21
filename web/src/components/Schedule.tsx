@@ -1,15 +1,13 @@
 import type { Appointment, Doctor, Status, Today } from "../api";
 import { clock12, hourLabel, minutesOfDay } from "../format";
+import { useI18n } from "../i18n";
 
-const STATUS: Record<Status, { label: string; block: string }> = {
-  booked: { label: "محجوز", block: "bg-paper border border-ink/25 text-ink" },
-  confirmed: { label: "مأكّد", block: "bg-mint-soft border border-mint/50 text-ink" },
-  completed: { label: "انتهى", block: "bg-line/60 border border-transparent text-ink-soft" },
-  cancelled: {
-    label: "ملغي",
-    block: "cancelled-hatch border border-dashed border-muted/50 text-muted line-through decoration-muted/40",
-  },
-  no_show: { label: "ما حضر", block: "bg-rose-soft/60 border border-rose/40 text-ink-soft" },
+const STATUS: Record<Status, string> = {
+  booked: "bg-paper border border-ink/25 text-ink",
+  confirmed: "bg-mint-soft border border-mint/50 text-ink",
+  completed: "bg-line/60 border border-transparent text-ink-soft",
+  cancelled: "cancelled-hatch border border-dashed border-muted/50 text-muted line-through decoration-muted/40",
+  no_show: "bg-rose-soft/60 border border-rose/40 text-ink-soft",
 };
 
 const LEGEND: Status[] = ["booked", "confirmed", "completed", "no_show", "cancelled"];
@@ -40,28 +38,27 @@ function Block({
   span: number;
   pulse: boolean;
 }) {
+  const { t, lang } = useI18n();
   const s = minutesOfDay(a.starts_at);
   const e = minutesOfDay(a.ends_at);
   const right = ((s - start) / span) * 100;
   const width = (Math.max(e - s, 15) / span) * 100;
-  const st = STATUS[a.status];
-  const fromAgent =
-    a.source === "waitlist" ? "من قائمة الانتظار" : a.source === "recall" ? "من الاستدعاء" : null;
+  const fromAgent = a.source === "waitlist" ? t.fromWaitlist : a.source === "recall" ? t.fromRecall : null;
   return (
     <div
-      className={`@container absolute inset-y-1.5 overflow-hidden rounded-lg px-1.5 py-1.5 ${st.block} ${pulse ? "ring-pulse" : ""}`}
-      style={{ right: `calc(${right}% + 1px)`, width: `calc(${width}% - 2px)` }}
-      title={`${a.patient}\n${a.service}\n${clock12(a.starts_at)} – ${clock12(a.ends_at)}\n${st.label}${fromAgent ? `، ${fromAgent}` : ""}`}
+      className={`@container absolute inset-y-1.5 overflow-hidden rounded-lg px-1.5 py-1.5 ${STATUS[a.status]} ${pulse ? "ring-pulse" : ""}`}
+      style={{ insetInlineStart: `calc(${right}% + 1px)`, width: `calc(${width}% - 2px)` }}
+      title={`${a.patient}\n${a.service}\n${clock12(a.starts_at, lang)} – ${clock12(a.ends_at, lang)}\n${t.status[a.status]}${fromAgent ? ` (${fromAgent})` : ""}`}
     >
-      <div className="truncate text-[13px] font-medium leading-tight">
+      <div dir="auto" className="truncate text-[13px] font-medium leading-tight">
         <span className="@[6.5rem]:hidden">{a.patient.split(" ")[0]}</span>
         <span className="hidden @[6.5rem]:inline">{a.patient}</span>
       </div>
-      <div className="mt-0.5 truncate text-[11px] leading-tight opacity-75">{a.service}</div>
+      <div dir="auto" className="mt-0.5 truncate text-[11px] leading-tight opacity-75">{a.service}</div>
       {fromAgent && (
         <span
           aria-label={fromAgent}
-          className="absolute top-1.5 left-1.5 size-1.5 rounded-full bg-rose"
+          className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-rose"
         />
       )}
     </div>
@@ -77,6 +74,8 @@ export default function Schedule({
   pulse: Set<number>;
   nowMs: number;
 }) {
+  const { t, lang, dir } = useI18n();
+  const center = `translateX(${dir === "rtl" ? 50 : -50}%)`;
   const { start, end } = spanOf(today.doctors);
   const span = end - start;
   const hours = Array.from({ length: span / 60 + 1 }, (_, i) => start / 60 + i);
@@ -88,23 +87,23 @@ export default function Schedule({
     <section aria-labelledby="schedule-title" className="flex-1 rounded-2xl bg-paper p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <h2 id="schedule-title" className="text-xl font-semibold">
-          مواعيد اليوم
+          {t.scheduleTitle}
         </h2>
         <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
           <div className="flex gap-1.5">
-            <dt>المواعيد</dt>
+            <dt>{t.statAppointments}</dt>
             <dd className="font-semibold text-ink">{s.total}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt>مأكّدة</dt>
+            <dt>{t.statConfirmed}</dt>
             <dd className="font-semibold text-mint">{s.confirmed}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt>تنتظر التأكيد</dt>
+            <dt>{t.statBooked}</dt>
             <dd className="font-semibold text-ink">{s.booked}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt>ملغاة</dt>
+            <dt>{t.statCancelled}</dt>
             <dd className="font-semibold text-muted">{s.cancelled}</dd>
           </div>
         </dl>
@@ -119,9 +118,13 @@ export default function Schedule({
             <span
               key={h}
               className="absolute top-0 whitespace-nowrap"
-              style={{ right: `${(i * 60 * 100) / span}%`, transform: "translateX(50%)" }}
+              style={
+                i === hours.length - 1
+                  ? { insetInlineEnd: 0 }
+                  : { insetInlineStart: `${(i * 60 * 100) / span}%`, transform: i === 0 ? undefined : center }
+              }
             >
-              {hourLabel(h)}
+              {hourLabel(h, lang)}
             </span>
           ))}
         </div>
@@ -131,8 +134,12 @@ export default function Schedule({
           return (
             <div key={d.id} className="contents">
               <div className="flex flex-col justify-center border-t border-line py-3 pe-2">
-                <div className="text-[15px] font-medium leading-snug">{d.name}</div>
-                <div className="hidden truncate text-xs text-muted xl:block">{d.specialty}</div>
+                <div className="text-[15px] font-medium leading-snug">
+                  <bdi>{d.name}</bdi>
+                </div>
+                <div className="hidden truncate text-xs text-muted xl:block">
+                  <bdi>{d.specialty}</bdi>
+                </div>
               </div>
               <div className="relative h-[clamp(4.5rem,10vh,7rem)] border-t border-line">
                 {hours.map((h, i) => (
@@ -140,7 +147,7 @@ export default function Schedule({
                     key={h}
                     aria-hidden
                     className="absolute inset-y-0 w-px bg-line/70"
-                    style={{ right: `${(i * 60 * 100) / span}%` }}
+                    style={{ insetInlineStart: `${(i * 60 * 100) / span}%` }}
                   />
                 ))}
                 {d.works_today ? (
@@ -149,19 +156,19 @@ export default function Schedule({
                   ))
                 ) : (
                   <div className="absolute inset-1.5 flex items-center rounded-lg bg-enamel px-3 text-sm text-muted">
-                    ما عندها دوام اليوم
+                    {t.offToday}
                   </div>
                 )}
                 {d.works_today && appts.length === 0 && (
                   <div className="absolute inset-0 flex items-center px-3 text-sm text-muted">
-                    ما فيه مواعيد محجوزة
+                    {t.noAppointments}
                   </div>
                 )}
                 {nowPct !== null && (
                   <span
                     aria-hidden
                     className="pointer-events-none absolute -inset-y-px w-0.5 rounded bg-rose"
-                    style={{ right: `${nowPct}%` }}
+                    style={{ insetInlineStart: `${nowPct}%` }}
                   />
                 )}
               </div>
@@ -175,9 +182,9 @@ export default function Schedule({
           {nowPct !== null && (
             <span
               className="absolute top-1 rounded-full bg-rose px-2 py-0.5 text-[11px] font-medium text-white"
-              style={{ right: `${nowPct}%`, transform: "translateX(50%)" }}
+              style={{ insetInlineStart: `${nowPct}%`, transform: center }}
             >
-              الحين
+              {t.now}
             </span>
           )}
         </div>
@@ -188,13 +195,13 @@ export default function Schedule({
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-soft">
         {LEGEND.map((k) => (
           <li key={k} className="flex items-center gap-1.5">
-            <span className={`inline-block h-3 w-5 rounded ${STATUS[k].block}`} />
-            {STATUS[k].label}
+            <span className={`inline-block h-3 w-5 rounded ${STATUS[k]}`} />
+            {t.status[k]}
           </li>
         ))}
         <li className="flex items-center gap-1.5">
           <span className="inline-block size-1.5 rounded-full bg-rose" />
-          جابه وكيل
+          {t.byAgent}
         </li>
       </ul>
     </section>

@@ -1,22 +1,24 @@
 import { useEffect, useState } from "react";
 import { api, Unauthorized, type SimulateJob, type SimulateResult } from "../api";
+import { useI18n, type Strings } from "../i18n";
 
-function jobLine(j: SimulateJob): string {
-  if (j.status === "skipped") return j.reason === "no_bot" ? "متوقف: البوت مو شغّال" : "تخطّى";
-  if (j.status === "error") return "صار خطأ، شوف سجل الخادم";
+function jobLine(j: SimulateJob, t: Strings): string {
+  if (j.status === "skipped") return j.reason === "no_bot" ? t.jobNoBot : t.jobSkipped;
+  if (j.status === "error") return t.jobError;
   const r = j.result ?? {};
   if (typeof r.sent === "number") {
-    const parts = [`أرسل ${r.sent}`];
-    if (r.failed) parts.push(`فشل ${r.failed}`);
-    return parts.join("، ");
+    const parts = [t.jobSent(r.sent)];
+    if (r.failed) parts.push(t.jobFailedCount(r.failed));
+    return parts.join(" / ");
   }
-  return "اشتغل";
+  return t.jobRan;
 }
 
 export default function SimulateDay({ onDone }: { onDone: () => void }) {
+  const { t } = useI18n();
   const [state, setState] = useState<"idle" | "running">("idle");
+  const [error, setError] = useState<"token" | "failed" | null>(null);
   const [result, setResult] = useState<SimulateResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!result && !error) return;
@@ -36,7 +38,7 @@ export default function SimulateDay({ onDone }: { onDone: () => void }) {
       setResult(r);
       onDone();
     } catch (err) {
-      setError(err instanceof Unauthorized ? "الرمز غلط، حدّث الصفحة" : "ما اشتغلت المحاكاة، جرّب مرة ثانية");
+      setError(err instanceof Unauthorized ? "token" : "failed");
     } finally {
       setState("idle");
     }
@@ -50,14 +52,14 @@ export default function SimulateDay({ onDone }: { onDone: () => void }) {
         disabled={state === "running"}
         className="flex items-center gap-2 rounded-xl bg-rose px-4 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-[#c23a5f] disabled:cursor-wait disabled:opacity-80"
       >
-        <svg viewBox="0 0 20 20" className={`size-4 ${state === "running" ? "animate-spin" : ""}`} aria-hidden>
+        <svg viewBox="0 0 20 20" className={`size-4 ${state === "running" ? "animate-spin" : "rtl:-scale-x-100"}`} aria-hidden>
           {state === "running" ? (
             <path d="M10 2a8 8 0 1 0 8 8h-2a6 6 0 1 1-6-6z" fill="currentColor" />
           ) : (
-            <path d="M14.5 10 6 15V5z" fill="currentColor" transform="matrix(-1 0 0 1 20 0)" />
+            <path d="M14.5 10 6 15V5z" fill="currentColor" />
           )}
         </svg>
-        {state === "running" ? "الوكلاء يشتغلون…" : "محاكاة يوم"}
+        {state === "running" ? t.simulating : t.simulate}
       </button>
 
       {(result || error) && (
@@ -66,19 +68,19 @@ export default function SimulateDay({ onDone }: { onDone: () => void }) {
           className="absolute end-0 top-full z-10 mt-2 w-72 rounded-xl border border-line bg-paper p-4 text-sm shadow-[0_12px_32px_-12px_rgb(18_48_47/0.35)]"
         >
           {error ? (
-            <p className="text-rose">{error}</p>
+            <p className="text-rose">{error === "token" ? t.simBadToken : t.simFailed}</p>
           ) : result?.status === "busy" ? (
-            <p>فيه محاكاة شغّالة الحين، انتظر ثواني.</p>
+            <p>{t.simBusy}</p>
           ) : (
             <>
               <p className="font-medium">
-                خلصت المحاكاة{result?.seconds !== undefined ? ` في ${result.seconds} ثانية` : ""}
+                {t.simDone(result?.seconds)}
               </p>
               <ul className="mt-2 space-y-1.5">
                 {result?.jobs.map((j) => (
                   <li key={j.name} className="flex justify-between gap-3">
-                    <span>{j.label}</span>
-                    <span className={j.status === "ok" ? "text-mint" : "text-muted"}>{jobLine(j)}</span>
+                    <span>{t.job[j.name] ?? j.label}</span>
+                    <span className={j.status === "ok" ? "text-mint" : "text-muted"}>{jobLine(j, t)}</span>
                   </li>
                 ))}
               </ul>

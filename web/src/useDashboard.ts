@@ -29,7 +29,7 @@ export function useDashboard() {
 
   const fail = useCallback((err: unknown) => {
     if (err instanceof Unauthorized) setNeedsToken(true);
-    else setError("ما قدرنا نوصل للخادم. تأكد إن الـAPI شغّال.");
+    else setError("server");
   }, []);
 
   const refreshPanels = useCallback(async () => {
@@ -92,7 +92,7 @@ export function useDashboard() {
         setLink("live");
         setEvents((list) => [e, ...list].slice(0, FEED_MAX));
         flash(setFresh, [e.id], 2600);
-        const d = describe(e, todayRef.current);
+        const d = describe(e, todayRef.current, "ar");
         if (d.touchesSchedule) {
           flash(setPulse, touchedAppointments(e), 4000);
           scheduleRefresh();
