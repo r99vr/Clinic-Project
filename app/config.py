@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     moyasar_secret_key: str = ""
     moyasar_publishable_key: str = ""
     google_review_url: str = ""
+    # Telegram chat id that receives low ratings privately (the clinic manager). Empty = dashboard only.
+    manager_telegram_chat_id: int | None = None
+    # Run the background workers (waitlist, reviews) inside the api process.
+    workers_enabled: bool = True
 
 
 settings = Settings()
