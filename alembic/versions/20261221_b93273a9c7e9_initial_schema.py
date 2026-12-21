@@ -49,6 +49,7 @@ def upgrade() -> None:
     sa.Column('price_sar', sa.Numeric(precision=10, scale=2), nullable=False),
     sa.Column('recall_days', sa.Integer(), nullable=True),
     sa.Column('description', sa.Text(), nullable=True),
+    sa.Column('doctor_ids', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.CheckConstraint('duration_minutes > 0', name=op.f('ck_services_duration_positive')),
     sa.CheckConstraint('price_sar >= 0', name=op.f('ck_services_price_non_negative')),

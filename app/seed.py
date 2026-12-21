@@ -109,6 +109,9 @@ def seed(session: Session, today: date) -> dict[str, int]:
         for n, m, p, r, _ in SERVICES
     ]
     session.add_all(services)
+    session.flush()
+    for service, (*_, d_indexes) in zip(services, SERVICES):
+        service.doctor_ids = [doctors[i].id for i in d_indexes]
 
     phones: set[str] = set()
     patients = []

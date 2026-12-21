@@ -101,6 +101,8 @@ class Service(TimestampMixin, Base):
     # Days until the patient should come back for this service (recall agent). Null = no recall.
     recall_days: Mapped[int | None] = mapped_column(Integer)
     description: Mapped[str | None] = mapped_column(Text)
+    # Doctors who can perform this service. Null = any active doctor.
+    doctor_ids: Mapped[list[int] | None] = mapped_column(JSONB)
 
 
 class Appointment(TimestampMixin, Base):
