@@ -50,10 +50,12 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -t "ghcr.io/r99vr/clinic-project-api:$SHA" .
-          docker build -t "ghcr.io/r99vr/clinic-project-web:$SHA" web
-          docker push "ghcr.io/r99vr/clinic-project-api:$SHA"
-          docker push "ghcr.io/r99vr/clinic-project-web:$SHA"
+          # A separate builder, not plain "docker push": the runner's Docker reuses base
+          # layers of images it ships with by mounting them from other repositories,
+          # and ghcr.io then refuses our image with "denied".
+          docker buildx create --name clinic --driver docker-container
+          docker buildx build --builder clinic --push -t "ghcr.io/r99vr/clinic-project-api:$SHA" .
+          docker buildx build --builder clinic --push -t "ghcr.io/r99vr/clinic-project-web:$SHA" web
 
       - name: Deploy on the server
         if: steps.server.outputs.ready
