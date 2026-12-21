@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     manager_telegram_chat_id: int | None = None
     # Run the background workers (waitlist, reviews) inside the api process.
     workers_enabled: bool = True
+    # Staff dashboard: if set, the dashboard asks for this token once. Empty = open (local dev).
+    dashboard_token: str = ""
 
 
 settings = Settings()

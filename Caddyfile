@@ -1,9 +1,14 @@
 {$SITE_ADDRESS} {
-	encode gzip
+	# Don't compress the live event stream: gzip would hold events back.
+	@compressible not path /api/dashboard/stream
+	encode @compressible gzip
 
 	# API, Telegram webhook and Moyasar webhook go to FastAPI.
 	handle /api/* {
-		reverse_proxy api:8000
+		reverse_proxy api:8000 {
+			# Send Server-Sent Events (dashboard live feed) straight through.
+			flush_interval -1
+		}
 	}
 	handle /telegram/* {
 		reverse_proxy api:8000

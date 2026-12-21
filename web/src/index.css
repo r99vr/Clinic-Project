@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Readex Pro Variable", "Readex Pro", system-ui, sans-serif;
+
+  --color-enamel: #f2f5f4;
+  --color-paper: #ffffff;
+  --color-ink: #12302f;
+  --color-ink-soft: #3d5654;
+  --color-muted: #687d7b;
+  --color-line: #d9e2e0;
+  --color-rose: #d6456b;
+  --color-rose-soft: #fbe7ec;
+  --color-mint: #1e9e78;
+  --color-mint-soft: #ddf3ea;
+  --color-saffron: #b7791f;
+  --color-saffron-soft: #fbf0dc;
+}
+
+@layer base {
+  html {
+    background: var(--color-enamel);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum";
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-rose);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* The one orchestrated motion: a new event / booking lands. */
+@keyframes landed {
+  0% { background-color: var(--color-rose-soft); transform: translateY(-6px); opacity: 0; }
+  15% { opacity: 1; transform: none; }
+  100% { background-color: transparent; }
+}
+.landed { animation: landed 2.4s ease-out; }
+
+@keyframes ring {
+  0% { box-shadow: 0 0 0 0 rgb(214 69 107 / 0.55); }
+  100% { box-shadow: 0 0 0 10px rgb(214 69 107 / 0); }
+}
+.ring-pulse { animation: ring 1.2s ease-out 3; }
+
+@keyframes live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.live-dot { animation: live 1.8s ease-in-out infinite; }
+
+.cancelled-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg, transparent 0 6px, rgb(104 125 123 / 0.12) 6px 7px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landed, .ring-pulse, .live-dot { animation: none; }
+}
