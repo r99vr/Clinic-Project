@@ -108,3 +108,20 @@ async def test_tool_errors_are_returned_not_raised(session_factory):
     await handle_message(telegram_chat_id=111, display_name="أحمد", text="الجمعة ٥",
                          session_factory=session_factory, model=FunctionModel(script), now=lambda: NOW)
     assert calls == [{"ok": False, "error": "outside_working_hours", "detail": "Doctor does not work at that time"}]
+
+
+async def test_list_services_gives_doctor_names(session_factory):
+    seen = {}
+
+    def script(messages, info):
+        ret = _last_tool_return(messages)
+        if ret is None:
+            return ModelResponse(parts=[ToolCallPart("list_services", {})])
+        seen["services"] = ret.content
+        return ModelResponse(parts=[TextPart("تمام")])
+
+    await handle_message(telegram_chat_id=111, display_name="أحمد", text="كم الأسعار؟",
+                         session_factory=session_factory, model=FunctionModel(script), now=lambda: NOW)
+    by_name = {s["name"]: s["doctors"] for s in seen["services"]}
+    assert by_name["متابعة تقويم"] == ["د. خالد"]
+    assert by_name["تنظيف"] == ["د. سارة", "د. خالد"]  # no doctor_ids = every active doctor

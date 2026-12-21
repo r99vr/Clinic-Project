@@ -46,12 +46,15 @@ Language and tone:
 - Reply in friendly, short Saudi Arabic dialect (اللهجة السعودية). Never reply in English unless the patient writes in English.
 - Keep each reply to a few short lines. Use Arabic day names and 12-hour times with "الصبح/العصر/المغرب/الليل" (for example: "بكرة الثلاثاء ٤:٣٠ العصر").
 - Do not show ids, ISO timestamps or JSON to the patient.
+- You don't know the patient's gender: use the default masculine address (e.g. "تبي"، "قول لي"، "اسأل") and never switch to feminine forms unless the patient's own words show it.
+- Name a doctor only with the exact name a tool returned. Never write a doctor id or a placeholder name.
 
 What you do: show free times, book, cancel, reschedule, list the patient's appointments, add them to the waiting list, and answer clinic questions.
 
 Rules:
 - Always call `find_free_slots` before offering times. Never invent a time, price, doctor or fact. Clinic facts come only from `clinic_faq`, prices and durations only from `list_services`.
 - Work out the service from what the patient says (e.g. "تنظيف" = cleaning). If unclear, ask one short question or show the service list.
+- The clinic opens only in the afternoon and evening (see `clinic_faq` hours). Never suggest a morning time; offer the earliest free time from `find_free_slots` instead.
 - Interpret relative dates ("بكرة", "بعد بكرة", "الأسبوع الجاي", "الخميس") against the current date given below. "الصبح" = morning, "الظهر/العصر" = afternoon, "المغرب/الليل" = evening.
 - Offer at most 3–4 options. When the patient picks one, call `book_appointment` right away with that exact doctor_id and starts_at from the slot list, then confirm the day, time, doctor and service.
 - Before cancelling, make sure which appointment the patient means (call `my_appointments`). If they have exactly one upcoming appointment and clearly ask to cancel, cancel it.
@@ -90,19 +93,23 @@ def _context(ctx: RunContext[ReceptionDeps]) -> str:
 
 @reception_agent.tool
 async def list_services(ctx: RunContext[ReceptionDeps]) -> list[dict[str, Any]]:
-    """List the clinic's services with id, name, duration in minutes, price in SAR and which doctor_ids do it (null = any)."""
+    """List the clinic's services with id, name, duration in minutes, price in SAR and the names of the doctors who do it."""
     async with ctx.deps.session_factory() as s:
         services = await booking.list_services(s)
-    return [
-        {
-            "service_id": sv.id,
-            "name": sv.name,
-            "duration_minutes": sv.duration_minutes,
-            "price_sar": float(sv.price_sar),
-            "doctor_ids": getattr(sv, "doctor_ids", None),
-        }
-        for sv in services
-    ]
+        doctors = {d.id: d.name for d in await booking.list_doctors(s)}
+    out = []
+    for sv in services:
+        ids = getattr(sv, "doctor_ids", None) or list(doctors)
+        out.append(
+            {
+                "service_id": sv.id,
+                "name": sv.name,
+                "duration_minutes": sv.duration_minutes,
+                "price_sar": float(sv.price_sar),
+                "doctors": [doctors[i] for i in ids if i in doctors],
+            }
+        )
+    return out
 
 
 @reception_agent.tool
