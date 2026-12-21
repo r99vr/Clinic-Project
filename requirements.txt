@@ -6,4 +6,5 @@ psycopg[binary]==3.3.10
 pydantic-settings==2.16.4
 pydantic-ai-slim[openai]==2.83.0
 aiogram==3.34.0
+APScheduler==3.11.4
 tzdata==2026.6

@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     telegram_webhook_secret: str = ""
     public_base_url: str = "http://localhost"
     reception_max_messages_per_hour: int = 30
+    # Reminder agent (24h and 2h before each appointment).
+    reminders_enabled: bool = True
+    reminder_interval_seconds: int = 60
+    reminder_use_llm: bool = True
     moyasar_secret_key: str = ""
     moyasar_publishable_key: str = ""
     google_review_url: str = ""

@@ -48,6 +48,11 @@ async def setup_bot() -> None:
         log.warning("PUBLIC_BASE_URL is empty; webhook not set (use `python -m app.bot.polling` locally)")
 
 
+def get_bot() -> Bot | None:
+    """The running bot, for agents that message patients outside a handler."""
+    return _bot
+
+
 async def shutdown_bot() -> None:
     if _tasks:
         await asyncio.wait(_tasks, timeout=10)
