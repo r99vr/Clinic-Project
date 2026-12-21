@@ -1,11 +1,22 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from app.bot.webhook import router as telegram_router
+from app.bot.webhook import setup_bot, shutdown_bot
 from app.db.session import SessionLocal
 
-# TODO(reception thread): include `app.bot.webhook.router` and call
-# `setup_bot(app)` / `shutdown_bot()` from a lifespan once that code lands.
-app = FastAPI(title="Smart Dental Clinic")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await setup_bot()
+    yield
+    await shutdown_bot()
+
+
+app = FastAPI(title="Smart Dental Clinic", lifespan=lifespan)
+app.include_router(telegram_router)
 
 
 @app.get("/api/health")
