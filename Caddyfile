@@ -1,0 +1,21 @@
+{$SITE_ADDRESS} {
+	encode gzip
+
+	# API, Telegram webhook and Moyasar webhook go to FastAPI.
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle /telegram/* {
+		reverse_proxy api:8000
+	}
+	handle /moyasar/* {
+		reverse_proxy api:8000
+	}
+
+	# Everything else is the dashboard (single-page app).
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}
