@@ -2,6 +2,7 @@
 
 - "wl:a:<waitlist_id>" / "wl:d:<waitlist_id>": accept / decline a waitlist offer.
 - "rc:..." / "pf:...": recall and treatment-plan messages (see app/agents/outreach.py).
+- "py:<invoice_id>": the (fake) pay button on an invoice.
 - "rv:<appointment_id>:<rating>": a star rating.
 - A typed message while an offer is open, or right after a low rating, is
   handled here; anything else falls through to the reception agent.
@@ -17,6 +18,7 @@ from aiogram.types import CallbackQuery, Message
 
 from app.agents import outreach
 from app.agents.common import WorkerCtx
+from app.agents.payment import service as payment
 from app.agents.reviews import service as reviews
 from app.agents.waitlist import llm as waitlist_llm
 from app.agents.waitlist import service as waitlist
@@ -56,6 +58,17 @@ async def on_waitlist_button(cb: CallbackQuery) -> None:
     else:
         text = await waitlist.decline(ctx, waitlist_id=waitlist_id, chat_id=chat_id)
     await _finish(cb, text)
+
+
+@router.callback_query(F.data.startswith("py:"))
+async def on_pay_button(cb: CallbackQuery) -> None:
+    try:
+        invoice_id = int((cb.data or "").removeprefix("py:"))
+    except ValueError:
+        await cb.answer()
+        return
+    chat_id = cb.from_user.id if cb.message is None else cb.message.chat.id
+    await _finish(cb, await payment.pay(_ctx(cb.bot), invoice_id=invoice_id, chat_id=chat_id))
 
 
 @router.callback_query(F.data.startswith("rv:"))

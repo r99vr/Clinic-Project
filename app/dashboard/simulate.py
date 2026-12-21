@@ -20,6 +20,7 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any
 
 from aiogram import Bot
@@ -97,6 +98,17 @@ async def _run_plan_followups(ctx: SimulateCtx) -> Any:
     return await run_plan_followups(_worker_ctx(ctx))
 
 
+async def _run_payment_reminders(ctx: SimulateCtx) -> Any:
+    from app.agents.common import WorkerCtx
+    from app.agents.payment.service import remind_unpaid
+    from app.bot.sender import TelegramMessenger
+
+    assert ctx.bot is not None
+    worker_ctx = WorkerCtx(session_factory=ctx.session_factory, messenger=TelegramMessenger(ctx.bot))
+    # A simulated day has passed, so invoices sent today are due for their reminder.
+    return await remind_unpaid(worker_ctx, remind_after=timedelta(0))
+
+
 def _register_builtin() -> None:
     if "reminders" not in _JOBS:
         register_simulated_job("reminders", "التذكير بالمواعيد", _run_reminders)
@@ -104,6 +116,8 @@ def _register_builtin() -> None:
         register_simulated_job("recall", "الاستدعاء", _run_recall)
     if "plan_followup" not in _JOBS:
         register_simulated_job("plan_followup", "متابعة خطط العلاج", _run_plan_followups)
+    if "payment" not in _JOBS:
+        register_simulated_job("payment", "تذكير الفواتير", _run_payment_reminders)
 
 
 def is_running() -> bool:

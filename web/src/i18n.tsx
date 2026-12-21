@@ -6,8 +6,8 @@ const STORAGE_KEY = "clinic-dashboard-lang";
 
 const dict = {
   ar: {
-    clinicName: "عيادة الابتسامة",
-    pageTitle: "لوحة عيادة الابتسامة",
+    clinicName: "عيادة ASM",
+    pageTitle: "لوحة عيادة ASM",
     switchTo: "English",
     switchToLabel: "Switch to English",
     loading: "نجهّز اللوحة…",
@@ -47,6 +47,20 @@ const dict = {
     offToday: "ما فيه دوام اليوم",
     noAppointments: "ما فيه مواعيد محجوزة",
     now: "الحين",
+    // appointment details
+    price: "السعر",
+    invoice: "الفاتورة",
+    invoiceStatus: { pending: "تنتظر الدفع", paid: "مدفوعة", failed: "ما تم الدفع", cancelled: "ملغاة" } as Record<
+      string,
+      string
+    >,
+    endVisit: "انتهت الزيارة",
+    saving: "نسجّل…",
+    endVisitHint: "بيرسل وكيل الدفع الفاتورة للمريض في تيليقرام.",
+    payAtClinic: "دفع في العيادة",
+    payAtClinicHint: "إذا دفع المريض عند الاستقبال، سجّلها هنا.",
+    saveFailed: "ما انحفظ التغيير. حدّث الصفحة وجرّب مرة ثانية.",
+    close: "إغلاق",
     // feed
     feedTitle: "نشاط الوكلاء",
     link: { live: "مباشر", connecting: "يتصل…", offline: "مفصول" } as Record<string, string>,
@@ -65,7 +79,7 @@ const dict = {
     jobFailedCount: (n: number) => `فشل ${n}`,
     jobNeedsCall: (n: number) => `يحتاج اتصال ${n}`,
     jobRan: "اشتغل",
-    job: { reminders: "التذكير بالمواعيد", recall: "الاستدعاء", plan_followup: "متابعة خطط العلاج" } as Record<
+    job: { reminders: "التذكير بالمواعيد", payment: "تذكير الفواتير", recall: "الاستدعاء", plan_followup: "متابعة خطط العلاج" } as Record<
       string,
       string
     >,
@@ -76,8 +90,8 @@ const dict = {
     tokenOpen: "افتح اللوحة",
   },
   en: {
-    clinicName: "Smile Dental Clinic",
-    pageTitle: "Smile Dental Clinic dashboard",
+    clinicName: "ASM Clinic",
+    pageTitle: "ASM Clinic dashboard",
     switchTo: "العربية",
     switchToLabel: "التبديل إلى العربية",
     loading: "Loading the dashboard…",
@@ -115,6 +129,19 @@ const dict = {
     offToday: "Not working today",
     noAppointments: "No appointments booked",
     now: "Now",
+    price: "Price",
+    invoice: "Invoice",
+    invoiceStatus: { pending: "Awaiting payment", paid: "Paid", failed: "Payment failed", cancelled: "Cancelled" } as Record<
+      string,
+      string
+    >,
+    endVisit: "End visit",
+    saving: "Saving…",
+    endVisitHint: "The payment agent will send the patient their invoice on Telegram.",
+    payAtClinic: "Paid at clinic",
+    payAtClinicHint: "If the patient paid at the front desk, record it here.",
+    saveFailed: "The change wasn't saved. Reload the page and try again.",
+    close: "Close",
     feedTitle: "Agent activity",
     link: { live: "Live", connecting: "Connecting…", offline: "Offline" } as Record<string, string>,
     feedEmpty: "Bookings and agent actions show up here as they happen.",
@@ -131,7 +158,7 @@ const dict = {
     jobFailedCount: (n: number) => `${n} failed`,
     jobNeedsCall: (n: number) => `${n} to call`,
     jobRan: "Ran",
-    job: { reminders: "Appointment reminders", recall: "Recall", plan_followup: "Treatment plan follow-up" } as Record<
+    job: { reminders: "Appointment reminders", payment: "Invoice reminders", recall: "Recall", plan_followup: "Treatment plan follow-up" } as Record<
       string,
       string
     >,

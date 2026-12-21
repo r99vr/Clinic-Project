@@ -16,7 +16,7 @@ Wiring is in `app/workers/agents.py`; Telegram buttons and typed answers are in
   `waitlist_slot_filled`, `waitlist_slot_unfilled` (payload.reason).
 
 ## Reviews (`app/agents/reviews/`)
-- Listens to `invoice_paid` (appointment_id set). The payment agent should write it.
+- Listens to `invoice_paid` (appointment_id set). The payment agent writes it.
 - Sends 1–5 star buttons. 4–5: Google link (`GOOGLE_REVIEW_URL`). 1–3: asks for a
   comment, the model sorts it (wait_time, pain, staff, price, cleanliness, booking,
   result, other) and it goes privately to `MANAGER_TELEGRAM_CHAT_ID`. No comment within
