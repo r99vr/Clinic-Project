@@ -1,9 +1,14 @@
+import { useEffect, useState } from "react";
+import type { AgentKey } from "./api";
+import AgentCards from "./components/AgentCards";
+import AgentPanel from "./components/AgentPanel";
+import ChainView from "./components/ChainView";
 import Feed from "./components/Feed";
 import Recovered from "./components/Recovered";
 import Schedule from "./components/Schedule";
 import SimulateDay from "./components/SimulateDay";
 import TokenGate from "./components/TokenGate";
-import { longDate } from "./format";
+import { longDate, sar } from "./format";
 import { useI18n } from "./i18n";
 import { useDashboard, useNow } from "./useDashboard";
 
@@ -19,10 +24,27 @@ function Tooth() {
   );
 }
 
+type View = "agents" | "schedule";
+const VIEWS: View[] = ["agents", "schedule"];
+
+/** The open section lives in the address, so a reload or a second screen keeps it. */
+function useView(): View {
+  const read = (): View => (location.hash === "#schedule" ? "schedule" : "agents");
+  const [view, setView] = useState<View>(read);
+  useEffect(() => {
+    const update = () => setView(read());
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  return view;
+}
+
 export default function App() {
   const { t, lang, toggle } = useI18n();
   const d = useDashboard();
   const nowMs = useNow();
+  const view = useView();
+  const [openAgent, setOpenAgent] = useState<AgentKey | null>(null);
 
   if (d.needsToken) return <TokenGate onSaved={d.tokenAccepted} />;
 
@@ -34,6 +56,18 @@ export default function App() {
           <h1 className="text-xl font-semibold leading-tight">{t.clinicName}</h1>
           <p className="text-sm text-ink-soft">{d.today ? longDate(d.today.date, lang) : "\u00a0"}</p>
         </div>
+        <nav aria-label={t.viewsLabel} className="flex rounded-xl bg-line/70 p-1 text-[15px] font-medium">
+          {VIEWS.map((v) => (
+            <a
+              key={v}
+              href={`#${v}`}
+              aria-current={v === view ? "page" : undefined}
+              className="rounded-lg px-4 py-1.5 text-ink-soft transition-colors hover:text-ink aria-[current=page]:bg-paper aria-[current=page]:text-ink"
+            >
+              {t.views[v]}
+            </a>
+          ))}
+        </nav>
         <button
           type="button"
           onClick={toggle}
@@ -52,8 +86,38 @@ export default function App() {
         </p>
       )}
 
-      {!d.today || !d.recovered ? (
+      {!d.today || !d.recovered || !d.agents ? (
         !d.error && <p className="py-20 text-center text-muted">{t.loading}</p>
+      ) : view === "agents" ? (
+        <main className="flex min-h-0 flex-1 flex-col gap-4 md:overflow-y-auto">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 md:max-lg:order-first">
+            <h2 className="text-lg font-semibold">{t.teamTitle}</h2>
+            <p className="text-[15px] text-ink-soft">
+              {t.teamMoney(sar(d.recovered.total_sar), d.recovered.window_days)}
+            </p>
+          </div>
+          <AgentCards
+            data={d.agents}
+            chat={d.chat}
+            lit={d.lit}
+            replying={d.replying}
+            today={d.today.date}
+            nowMs={nowMs}
+            onOpen={setOpenAgent}
+          />
+          <ChainView chains={d.chains} fresh={d.fresh} today={d.today.date} nowMs={nowMs} />
+          {openAgent && (
+            <AgentPanel
+              agent={openAgent}
+              chat={d.chat}
+              replying={d.replying}
+              lastEventId={d.agents.agents[openAgent].last?.id}
+              today={d.today.date}
+              nowMs={nowMs}
+              onClose={() => setOpenAgent(null)}
+            />
+          )}
+        </main>
       ) : (
         <div className="grid min-h-0 flex-1 gap-5 md:grid-cols-[minmax(0,1fr)_17.5rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
           <main className="flex min-w-0 flex-col gap-5 md:overflow-y-auto">
