@@ -178,16 +178,19 @@ async def list_doctors(session: AsyncSession) -> list[Doctor]:
 # ---------------------------------------------------------------- patients
 
 
-async def get_or_register_patient(
-    session: AsyncSession, *, telegram_chat_id: int, name: str
-) -> tuple[Patient, bool]:
+# Shown on the dashboard until the patient tells the bot their name.
+UNNAMED_PATIENT = "مراجع جديد"
+
+
+async def get_or_register_patient(session: AsyncSession, *, telegram_chat_id: int) -> tuple[Patient, bool]:
+    """The Telegram profile name is never used: it is often a nickname. The bot asks instead."""
     patient = await session.scalar(select(Patient).where(Patient.telegram_chat_id == telegram_chat_id))
     if patient is not None:
         return patient, False
-    patient = Patient(name=(name or "مراجع")[:120], telegram_chat_id=telegram_chat_id)
+    patient = Patient(name=UNNAMED_PATIENT, name_confirmed=False, telegram_chat_id=telegram_chat_id)
     session.add(patient)
     await session.flush()
-    _emit(session, "patient_registered", patient_id=patient.id, payload={"name": patient.name})
+    _emit(session, "patient_registered", patient_id=patient.id)
     return patient, True
 
 
@@ -197,8 +200,12 @@ async def update_patient_contact(
     patient = await session.get(Patient, patient_id)
     if patient is None:
         raise BookingError("patient_not_found")
-    if name:
-        patient.name = name.strip()[:120]
+    if name is not None:
+        name = " ".join(name.split())[:120]
+        if not any(ch.isalpha() for ch in name):
+            raise BookingError("invalid_name", "Ask the patient for their real name")
+        patient.name = name
+        patient.name_confirmed = True
     if phone:
         patient.phone = phone.strip()[:20]
     try:

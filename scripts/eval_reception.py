@@ -64,7 +64,7 @@ async def main(model: str | None) -> None:
         t0 = time.perf_counter()
         try:
             reply = await chat.handle_message(
-                telegram_chat_id=chat_id, display_name="تجربة", text=text,
+                telegram_chat_id=chat_id, text=text,
                 session_factory=SessionLocal, model=model,
             )
         finally:

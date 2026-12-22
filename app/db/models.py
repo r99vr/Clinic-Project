@@ -64,6 +64,8 @@ class Patient(TimestampMixin, Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
+    # False until the patient tells the bot their name; `name` is then only a placeholder.
+    name_confirmed: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
     phone: Mapped[str | None] = mapped_column(String(20), unique=True)
     telegram_chat_id: Mapped[int | None] = mapped_column(BigInteger, unique=True)
     last_visit_at: Mapped[date | None] = mapped_column(Date)

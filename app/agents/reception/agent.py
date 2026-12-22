@@ -27,12 +27,19 @@ WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", 
 class ReceptionDeps:
     session_factory: async_sessionmaker[AsyncSession]
     patient_id: int
-    patient_name: str
+    patient_name: str | None  # None until the patient tells us their name
     now: Callable[[], datetime] = field(default=booking.now_utc)
 
 
 def _error(exc: BookingError) -> dict[str, Any]:
     return {"ok": False, "error": exc.code, "detail": exc.detail}
+
+
+NAME_REQUIRED = {
+    "ok": False,
+    "error": "name_required",
+    "detail": "Ask the patient for their name, save it with update_my_details, then call this tool again",
+}
 
 
 def _parse_dt(value: str) -> datetime:
@@ -59,6 +66,7 @@ Rules:
 - Interpret relative dates ("بكرة", "بعد بكرة", "الأسبوع الجاي", "الخميس") against the current date given below. "الصبح" = morning, "الظهر/العصر" = afternoon, "المغرب/الليل" = evening.
 - When the patient names a clock time, pass it as `earliest_time`. A bare hour that the clinic is closed at in the morning (e.g. "٩") means the evening (21:00). A time is only "not available" if `find_free_slots` with that `earliest_time` doesn't return it.
 - Offer at most 3–4 options. When the patient picks one, call `book_appointment` right away with that exact doctor_id and starts_at from the slot list, then confirm the day, time, doctor and service.
+- The patient's name comes only from what they write in this chat. When they give it, save it with `update_my_details` right away, before any booking, exactly as they wrote it and without titles or words like "أنا" and "اسمي".
 - Before cancelling, make sure which appointment the patient means (call `my_appointments`). If they have exactly one upcoming appointment and clearly ask to cancel, cancel it.
 - To change a time, use `reschedule_appointment` (not cancel + book).
 - If a tool returns ok=false, explain simply and offer an alternative (e.g. other free times). If error is slot_taken, fetch fresh slots.
@@ -82,11 +90,21 @@ reception_agent = Agent(
 def _context(ctx: RunContext[ReceptionDeps]) -> str:
     now_local = booking.to_local(ctx.deps.now())
     tomorrow = now_local.date() + timedelta(days=1)
+    if ctx.deps.patient_name is None:
+        name_line = (
+            "The patient's name is NOT known yet. Unless their message gives it, answer what they asked and end "
+            "the reply by asking for their name (e.g. \"وش اسمك الكريم؟\"). Don't address them by any name, even one "
+            "used earlier in the chat. A message that is just a name is the answer: save it and carry on with their "
+            "earlier request. Booking and the waiting list need the name first. In an emergency, help first and "
+            "don't ask for the name."
+        )
+    else:
+        name_line = f"The patient's name on file: {ctx.deps.patient_name}. Don't ask for it again."
     return (
         f"Current clinic-local date and time: {WEEKDAYS[now_local.weekday()]} "
         f"{now_local.strftime('%Y-%m-%d %H:%M')} ({settings.clinic_timezone}). "
         f"Tomorrow is {WEEKDAYS[tomorrow.weekday()]} {tomorrow.isoformat()}.\n"
-        f"The patient's name on file: {ctx.deps.patient_name}."
+        f"{name_line}"
     )
 
 
@@ -170,6 +188,8 @@ async def book_appointment(
         doctor_id: Doctor id, taken from the chosen slot.
         starts_at: Start time exactly as returned in the slot (ISO 8601 with offset).
     """
+    if ctx.deps.patient_name is None:
+        return NAME_REQUIRED
     try:
         async with ctx.deps.session_factory() as s:
             source = await outreach.booking_source(
@@ -292,6 +312,8 @@ async def join_waitlist(
         preferred_days: Optional weekdays, Monday=0 ... Sunday=6.
         preferred_period: Optional morning, afternoon or evening.
     """
+    if ctx.deps.patient_name is None:
+        return NAME_REQUIRED
     try:
         async with ctx.deps.session_factory() as s:
             entry = await booking.join_waitlist(
@@ -311,14 +333,15 @@ async def join_waitlist(
 async def update_my_details(
     ctx: RunContext[ReceptionDeps], name: str | None = None, phone: str | None = None
 ) -> dict[str, Any]:
-    """Save the patient's name or mobile number when they give it."""
+    """Save the patient's name or mobile number when they give it in the chat."""
     try:
         async with ctx.deps.session_factory() as s:
             p = await booking.update_patient_contact(s, patient_id=ctx.deps.patient_id, name=name, phone=phone)
             await s.commit()
     except BookingError as exc:
         return _error(exc)
-    ctx.deps.patient_name = p.name
+    if p.name_confirmed:
+        ctx.deps.patient_name = p.name
     return {"ok": True}
 
 
