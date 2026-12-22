@@ -76,9 +76,30 @@ async def get_recovered() -> dict:
 
 
 @router.get("/events")
-async def get_events(after: int = 0, limit: int = Query(default=queries.FEED_LIMIT, le=200)) -> list[dict]:
+async def get_events(
+    after: int = 0, limit: int = Query(default=queries.FEED_LIMIT, le=200), agent: str | None = None
+) -> list[dict]:
     async with SessionLocal() as s:
-        return await queries.events_after(s, after, limit)
+        return await queries.events_after(s, after, limit, agent)
+
+
+@router.get("/agents")
+async def get_agents() -> dict:
+    """The seven agent cards. `on` is false when the bot isn't running, since every agent needs it."""
+    async with SessionLocal() as s:
+        return {"on": get_bot() is not None, "agents": await queries.agents(s)}
+
+
+@router.get("/chains")
+async def get_chains() -> list[dict]:
+    async with SessionLocal() as s:
+        return await queries.chains(s)
+
+
+@router.get("/chats")
+async def get_chats() -> list[dict]:
+    async with SessionLocal() as s:
+        return await queries.chats(s)
 
 
 def _sse(event_id: int | None, kind: str, data: object) -> str:
@@ -90,25 +111,37 @@ def _sse(event_id: int | None, kind: str, data: object) -> str:
 async def stream(
     request: Request,
     after: int | None = None,
+    after_chat: int | None = None,
     last_event_id: str | None = Header(default=None),
 ) -> StreamingResponse:
-    """New events as they land in the events table (Server-Sent Events)."""
+    """New events and chat messages as they land in the database (Server-Sent Events).
+
+    Only `agent_event` carries an SSE id. After a reconnect the browser asks again from the
+    original `after_chat`, so it may see a chat message twice and must skip ids it has.
+    """
     if last_event_id and last_event_id.isdigit():
         after = int(last_event_id)
     if after is None:
         async with SessionLocal() as s:
             after = await queries.latest_event_id(s)
+    if after_chat is None:
+        async with SessionLocal() as s:
+            after_chat = await queries.latest_chat_id(s)
 
-    async def gen(cursor: int) -> AsyncIterator[str]:
+    async def gen(cursor: int, chat_cursor: int) -> AsyncIterator[str]:
         yield "retry: 3000\n\n"
         idle = 0.0
         while not await request.is_disconnected():
             async with SessionLocal() as s:
                 rows = await queries.events_after(s, cursor, 100)
+                messages = await queries.chat_after(s, chat_cursor)
+            for message in messages:
+                chat_cursor = message["id"]
+                yield _sse(None, "chat_message", message)
             for row in rows:
                 cursor = row["id"]
                 yield _sse(cursor, "agent_event", row)
-            if rows:
+            if rows or messages:
                 idle = 0.0
             else:
                 idle += POLL_SECONDS
@@ -118,7 +151,7 @@ async def stream(
             await asyncio.sleep(POLL_SECONDS)
 
     return StreamingResponse(
-        gen(after),
+        gen(after, after_chat),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

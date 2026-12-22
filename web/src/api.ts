@@ -56,6 +56,30 @@ export interface AgentEvent {
   doctor: string | null;
   starts_at: string | null;
   payload: Record<string, any>;
+  /** Only on waitlist_slot_filled: the price of the booking that took the slot. */
+  refilled_sar: number | null;
+  created_at: string;
+}
+
+export const AGENT_KEYS = ["reception", "reminder", "waitlist", "payment", "reviews", "recall", "plan_followup"] as const;
+export type AgentKey = (typeof AGENT_KEYS)[number];
+
+export interface AgentsOverview {
+  on: boolean;
+  agents: Record<AgentKey, { numbers: Record<string, number | null>; last: AgentEvent | null }>;
+}
+
+export interface Chain {
+  appointment_id: number;
+  events: AgentEvent[];
+}
+
+export interface ChatMessage {
+  id: number;
+  patient_id: number;
+  patient: string;
+  role: "user" | "assistant";
+  text: string;
   created_at: string;
 }
 
@@ -98,13 +122,17 @@ export const api = {
   today: () => call<Today>("/today"),
   recovered: () => call<Recovered>("/recovered"),
   events: () => call<AgentEvent[]>("/events?limit=60"),
+  agentEvents: (agent: AgentKey) => call<AgentEvent[]>(`/events?limit=60&agent=${agent}`),
+  agents: () => call<AgentsOverview>("/agents"),
+  chains: () => call<Chain[]>("/chains"),
+  chats: () => call<ChatMessage[]>("/chats"),
   completeVisit: (id: number) =>
     call<{ id: number; status: Status }>(`/appointments/${id}/complete`, { method: "POST" }),
   payAtClinic: (id: number) =>
     call<{ id: number; invoice_status: string }>(`/appointments/${id}/pay`, { method: "POST" }),
   simulateDay: () => call<SimulateResult>("/simulate-day", { method: "POST" }),
-  streamUrl: (after: number) => {
-    const q = new URLSearchParams({ after: String(after) });
+  streamUrl: (after: number, afterChat: number) => {
+    const q = new URLSearchParams({ after: String(after), after_chat: String(afterChat) });
     const t = token.get();
     if (t) q.set("token", t);
     return `/api/dashboard/stream?${q}`;

@@ -2,21 +2,21 @@ import type { AgentEvent } from "./api";
 import { sar, when } from "./format";
 import type { Lang } from "./i18n";
 
-const AGENTS: Record<string, { ar: string; en: string; color: string }> = {
-  reception: { ar: "الاستقبال", en: "Reception", color: "#12302f" },
-  waitlist: { ar: "قائمة الانتظار", en: "Waitlist", color: "#d6456b" },
-  reminder: { ar: "التذكير", en: "Reminders", color: "#b7791f" },
-  recall: { ar: "الاستدعاء", en: "Recall", color: "#7a4fb5" },
-  followup: { ar: "متابعة العلاج", en: "Plan follow-up", color: "#4f7d1a" },
-  plan_followup: { ar: "متابعة العلاج", en: "Plan follow-up", color: "#4f7d1a" },
-  payment: { ar: "الدفع", en: "Payments", color: "#2f6fb0" },
-  reviews: { ar: "التقييمات", en: "Reviews", color: "#1e9e78" },
-  dashboard: { ar: "اللوحة", en: "Dashboard", color: "#687d7b" },
+/** `color` is for marks and text on white; `fill` is a step darker, for white text on top. */
+const AGENTS: Record<string, { ar: string; en: string; color: string; fill: string }> = {
+  reception: { ar: "الاستقبال", en: "Reception", color: "#12302f", fill: "#12302f" },
+  waitlist: { ar: "قائمة الانتظار", en: "Waitlist", color: "#d6456b", fill: "#bd3459" },
+  reminder: { ar: "التذكير", en: "Reminders", color: "#b7791f", fill: "#935d0f" },
+  recall: { ar: "الاستدعاء", en: "Recall", color: "#7a4fb5", fill: "#6b42a3" },
+  plan_followup: { ar: "متابعة العلاج", en: "Plan follow-up", color: "#4f7d1a", fill: "#456e16" },
+  payment: { ar: "الدفع", en: "Payments", color: "#2f6fb0", fill: "#285f97" },
+  reviews: { ar: "التقييمات", en: "Reviews", color: "#1e9e78", fill: "#14775a" },
+  dashboard: { ar: "اللوحة", en: "Dashboard", color: "#687d7b", fill: "#566967" },
 };
 
 export const agentMeta = (agent: string, lang: Lang) => {
   const a = AGENTS[agent];
-  return a ? { name: a[lang], color: a.color } : { name: agent, color: "#687d7b" };
+  return a ? { name: a[lang], color: a.color, fill: a.fill } : { name: agent, color: "#687d7b", fill: "#566967" };
 };
 
 export type Tone = "good" | "bad" | "neutral" | "money";
@@ -118,7 +118,12 @@ export function describe(e: AgentEvent, today: string, lang: Lang): Described {
       };
     case "waitlist_slot_filled": {
       const mins = p.minutes_to_fill;
-      const fast = typeof mins === "number" ? L(` خلال ${mins} دقيقة`, ` in ${mins} min`) : "";
+      const fast =
+        typeof mins !== "number"
+          ? ""
+          : mins < 1
+            ? L(" خلال أقل من دقيقة", " in under a minute")
+            : L(` خلال ${mins} دقيقة`, ` in ${mins} min`);
       return {
         text: L(`تعبّى الموعد الملغي: ${who} أخذ ${service}${fast}`, `Cancelled slot refilled: ${who} took ${service}${fast}`),
         tone: "money",
@@ -154,12 +159,10 @@ export function describe(e: AgentEvent, today: string, lang: Lang): Described {
       return { text: L(`ما وصلت الرسالة لـ${who}`, `The message didn't reach ${who}`), tone: "bad" };
     case "recall_needs_call":
     case "plan_followup_needs_call": {
-      const why =
-        p.reason === "no_telegram"
-          ? L("ما عنده تيليقرام", "not on Telegram")
-          : L("ما حجز بعد الرسايل", "no booking after our messages");
+      // `no_telegram` only means this demo can't write to them, so it isn't shown as a reason.
+      const why = p.reason === "no_booking" ? L(" (ما حجز بعد الرسايل)", " (no booking after our messages)") : "";
       return {
-        text: L(`${who} يحتاج اتصال بخصوص ${service} (${why})`, `Call ${who} about ${service} (${why})`),
+        text: L(`${who} يحتاج اتصال بخصوص ${service}${why}`, `Call ${who} about ${service}${why}`),
         tone: "neutral",
       };
     }
@@ -185,14 +188,13 @@ export function describe(e: AgentEvent, today: string, lang: Lang): Described {
         tone: "neutral",
       };
     }
-    case "invoice_send_failed":
-      return {
-        text:
-          p.reason === "no_telegram"
-            ? L(`فاتورة ${who} جاهزة، بس ما عنده تيليقرام`, `${who}'s invoice is ready, but they aren't on Telegram`)
-            : L(`ما وصلت الفاتورة لـ${who}`, `The invoice didn't reach ${who}`),
-        tone: "bad",
-      };
+    case "invoice_send_failed": {
+      const amount = sar(Number(p.amount_sar ?? 0));
+      // Nobody to send it to in the demo: the invoice exists, and we don't claim it was sent.
+      if (p.reason === "no_telegram")
+        return { text: L(`جهّز فاتورة ${who}: ${amount} ريال`, `Prepared ${who}'s invoice: ${amount} SAR`), tone: "neutral" };
+      return { text: L(`ما وصلت الفاتورة لـ${who}`, `The invoice didn't reach ${who}`), tone: "bad" };
+    }
     case "payment_reminder_sent": {
       const amount = sar(Number(p.amount_sar ?? 0));
       return {
@@ -217,6 +219,8 @@ export function describe(e: AgentEvent, today: string, lang: Lang): Described {
       };
     }
     case "review_requested":
+      if (p.sent === false)
+        return { text: L(`ما وصل طلب التقييم لـ${who}`, `The review request didn't reach ${who}`), tone: "bad" };
       return { text: L(`طلب من ${who} يقيّم زيارته`, `Asked ${who} to rate their visit`), tone: "neutral" };
     case "review_received":
       return {

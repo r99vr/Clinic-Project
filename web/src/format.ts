@@ -61,5 +61,5 @@ export const ago = (iso: string, nowMs: number, lang: Lang) => {
   if (s < 45) return "الحين";
   if (m < 60) return m === 1 ? "قبل دقيقة" : m === 2 ? "قبل دقيقتين" : `قبل ${m} د`;
   if (h < 24) return h === 1 ? "قبل ساعة" : h === 2 ? "قبل ساعتين" : `قبل ${h} س`;
-  return d === 1 ? "أمس" : `قبل ${d} أيام`;
+  return d === 1 ? "أمس" : d === 2 ? "قبل يومين" : `قبل ${d} أيام`;
 };
