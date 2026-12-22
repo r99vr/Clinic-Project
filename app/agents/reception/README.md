@@ -17,6 +17,10 @@
 
 `list_services`، `list_doctors`، `find_free_slots`، `book_appointment`، `my_appointments`، `cancel_appointment`، `reschedule_appointment`، `join_waitlist`، `update_my_details`، `clinic_faq`.
 
+## اسم المريض
+
+البوت ما يستخدم اسم حساب تيليقرام أبدًا، يسأل المريض عن اسمه ويحفظه. قبل ما يعطي اسمه يطلع في اللوحة «مراجع جديد» (`patients.name_confirmed = false`)، والحجز وقائمة الانتظار ما يمشون بدون اسم.
+
 ## الأحداث اللي يكتبها
 
 `patient_registered`، `appointment_booked`، `appointment_cancelled`، `appointment_rescheduled`، `waitlist_joined`، وكلها بـ `agent='reception'`. وكيل قائمة الانتظار يسمع لـ `appointment_cancelled` و `appointment_rescheduled` (الموعد القديم في `payload.old`).

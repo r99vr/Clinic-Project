@@ -52,20 +52,18 @@ async def load_history(session: AsyncSession, telegram_chat_id: int) -> list[Mod
 async def handle_message(
     *,
     telegram_chat_id: int,
-    display_name: str,
     text: str,
     session_factory: async_sessionmaker[AsyncSession],
     model: Model | str | None = None,
     now: Callable[[], datetime] = booking.now_utc,
 ) -> str:
     async with session_factory() as s:
-        patient, _created = await booking.get_or_register_patient(
-            s, telegram_chat_id=telegram_chat_id, name=display_name
-        )
+        patient, _created = await booking.get_or_register_patient(s, telegram_chat_id=telegram_chat_id)
         history = await load_history(s, telegram_chat_id)
         s.add(Conversation(patient_id=patient.id, telegram_chat_id=telegram_chat_id, role="user", content=text))
         await s.commit()
-        patient_id, patient_name = patient.id, patient.name
+        patient_id = patient.id
+        patient_name = patient.name if patient.name_confirmed else None
 
     deps = ReceptionDeps(session_factory=session_factory, patient_id=patient_id, patient_name=patient_name, now=now)
     try:

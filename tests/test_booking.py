@@ -165,10 +165,10 @@ async def test_waitlist_positions_and_no_duplicates(session):
 
 
 async def test_register_patient_once(session):
-    p, created = await booking.get_or_register_patient(session, telegram_chat_id=999, name="فهد")
-    p2, created2 = await booking.get_or_register_patient(session, telegram_chat_id=999, name="غيره")
+    p, created = await booking.get_or_register_patient(session, telegram_chat_id=999)
+    p2, created2 = await booking.get_or_register_patient(session, telegram_chat_id=999)
     await session.commit()
-    assert created and not created2 and p.id == p2.id and p2.name == "فهد"
+    assert created and not created2 and p.id == p2.id
 
 
 async def test_service_limited_to_its_doctors(session):
